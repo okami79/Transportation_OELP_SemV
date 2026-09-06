@@ -29,11 +29,25 @@ Transportation_OELP_SemV
 |    │       │   └── hyderabad.osm.pbf
 |    │       └── ...
 |    │
+     ├── splits/
+│         └── manifest.csv\
+
 |    ├── other_resources/
 |    │   └── (reference files, boundaries, metadata, etc.)
-|    │
+
+|    │── models/
+│           └── unet_resnet34_best.pt
+
 |    └── scripts/
-|        └── (preprocessing and utility scripts)
+            └── 00_inspect.py
+            ├── 01_rasterize_osm.py
+            ├── 02_make_chips.py
+            ├── 03_split_spatial.py
+            ├── 04_train.py
+            ├── 05_eval.py
+            ├── 06_infer_mosaic.py
+            └── 07_vectorize.py
+    
 |
 ├── Template_Monthly_Progress_Report.docx
 ```
