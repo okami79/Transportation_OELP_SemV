@@ -3,35 +3,39 @@
 ## Folder Structure
 
 ```text
-Dataset/
+Transportation_OELP_SemV
 │
-├── data/
-│   ├── imagery/
-│   │   ├── bengaluru/
-│   │   │   └── rgb_map.tif
-│   │   ├── hyderabad/
-│   │   │   └── rgb_map.tif
-│   │   └── ...
-│   │
-│   ├── mask/
-│   │   ├── bengaluru/
-│   │   │   └── roadmask.tif
-│   │   ├── hyderabad/
-│   │   │   └── roadmask.tif
-│   │   └── ...
-│   │
-│   └── osm/
-│       ├── bengaluru/
-│       │   └── Bengaluru.osm.pbf
-│       ├── hyderabad/
-│       │   └── hyderabad.osm.pbf
-│       └── ...
-│
-├── other_resources/
-│   └── (reference files, boundaries, metadata, etc.)
-│
-└── scripts/
-    └── (preprocessing and utility scripts)
+├── Dataset/
+│    │
+│    ├── data/
+|    │   ├── imagery/
+|    │   │   ├── bengaluru/
+|    │   │   │   └── rgb_map.tif
+|    │   │   ├── hyderabad/
+|    │   │   │   └── rgb_map.tif
+|    │   │   └── ...
+|    │   │
+|    │   ├── mask/
+|    │   │   ├── bengaluru/
+|    │   │   │   └── roadmask.tif
+|    │   │   ├── hyderabad/
+|    │   │   │   └── roadmask.tif
+|    │   │   └── ...
+|    │   │
+|    │   └── osm/
+|    │       ├── bengaluru/
+|    │       │   └── Bengaluru.osm.pbf
+|    │       ├── hyderabad/
+|    │       │   └── hyderabad.osm.pbf
+|    │       └── ...
+|    │
+|    ├── other_resources/
+|    │   └── (reference files, boundaries, metadata, etc.)
+|    │
+|    └── scripts/
+|        └── (preprocessing and utility scripts)
+|
+├── Template_Monthly_Progress_Report.docx
 ```
 
 ## Training Files
