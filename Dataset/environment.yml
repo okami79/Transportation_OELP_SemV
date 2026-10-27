@@ -1,0 +1,20 @@
+# conda env create -f environment.yml
+name: oelp
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - rasterio        # GeoTIFF read/write/reproject (brings GDAL)
+  - geopandas       # vector roads, buffering, CRS
+  - shapely
+  - pyproj
+  - pyosmium        # reads .osm.pbf
+  - scipy
+  - scikit-image    # skeletonize
+  - matplotlib
+  - pandas
+  - pip
+  - pip:
+      - torch
+      - torchvision
+      - segmentation-models-pytorch
