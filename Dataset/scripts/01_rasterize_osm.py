@@ -30,6 +30,10 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+# Windows: load Python's own XML (expat) DLL BEFORE rasterio/GDAL loads its copy,
+# otherwise matplotlib fails with "DLL load failed while importing pyexpat".
+import xml.parsers.expat  # noqa: F401
+
 import geopandas as gpd
 import numpy as np
 import osmium
@@ -173,8 +177,10 @@ def burn_labels(roads: gpd.GeoDataFrame, grid: dict, valid: np.ndarray) -> np.nd
         if C.LABEL_MODE == "all":
             roads = roads.assign(cls=1)
         for value in (2, 1):                         # target burned last -> wins overlaps
-            geoms = [g for g in roads[roads.cls == value].geometry.buffer(C.ROAD_BUFFER_M)
-                     if g is not None and not g.is_empty]
+            buf = C.ROAD_BUFFER_M if value == 1 else C.IGNORE_BUFFER_M
+            sel = roads[roads.cls == value].geometry
+            sel = sel.buffer(buf) if buf > 0 else sel        # 0 -> burn the centre-line itself (~1 px)
+            geoms = [g for g in sel if g is not None and not g.is_empty]
             if geoms:
                 burned = rasterize(((g, value) for g in geoms), out_shape=shape, transform=transform,
                                    fill=0, dtype="uint8")

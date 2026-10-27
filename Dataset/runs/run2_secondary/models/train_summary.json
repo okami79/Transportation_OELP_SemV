@@ -1,0 +1,23 @@
+{
+  "best_epoch": 31,
+  "best_val_iou": 0.16885933552600219,
+  "best_val_f1": 0.28893012254552125,
+  "best_val_precision": 0.24218910234497845,
+  "best_val_recall": 0.35802718682096113,
+  "best_threshold": 0.45,
+  "pos_weight": 4.257656852031536,
+  "train_chips": 338,
+  "val_chips": 61,
+  "train_cities": [
+    "chennai",
+    "hyderabad",
+    "kamrupMetro"
+  ],
+  "encoder": "resnet34",
+  "pretrained": true,
+  "label_mode": "major",
+  "target_level": "secondary",
+  "buffer_m": 20,
+  "chip": 128,
+  "device": "cpu"
+}

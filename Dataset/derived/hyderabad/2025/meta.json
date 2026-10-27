@@ -1,0 +1,26 @@
+{
+  "city": "hyderabad",
+  "year": 2025,
+  "is_reference": true,
+  "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\hyderabad\\landsat_rgb_2025.tif",
+  "label_source": "pbf:hyderabad_26.osm.pbf (OSM 2026)",
+  "label_mode": "major",
+  "buffer_m": 20,
+  "stretch_limits": [
+    [
+      0.05478816531598568,
+      0.17093270689249035
+    ],
+    [
+      0.06290354296565055,
+      0.14585354655981064
+    ],
+    [
+      0.03461986482143402,
+      0.1017098696529865
+    ]
+  ],
+  "valid_pct": 48.66200815885483,
+  "road_pct": 8.890194712006945,
+  "ignored_pct": 43.81433557554318
+}

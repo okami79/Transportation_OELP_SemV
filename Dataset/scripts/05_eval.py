@@ -11,8 +11,11 @@ split of the block they fall in:
 
 Metrics (road class only, threshold from training):
     strict  : precision, recall, F1, IoU on pixels labelled 0 or 1
-    relaxed : precision/recall/F1 with a 1-pixel (30 m) tolerance - standard for
+    chance  : road share of the scored pixels = the precision of predicting "road" everywhere
+    relaxed : precision/recall/F1 with a 1-pixel (30 m) tolerance to TARGET roads - standard for
               road extraction, because labels drawn from OSM can be off by a pixel.
+Usage: python scripts/05_eval.py            (predict + score)
+       python scripts/05_eval.py --reuse    (only re-score heatmaps already written)
 
 Every prepared YEAR of every city is predicted. Years that have their own OSM
 (e.g. bengaluru 2014/2018/2022) are scored against THAT year's OSM. Old OSM in
@@ -25,9 +28,14 @@ Outputs: predictions/<city>/<year>/heatmap.tif, predictions/metrics.csv,
          qc/05_recall_by_year.png
 """
 from pathlib import Path
+import argparse
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+# Windows: load Python's own XML (expat) DLL BEFORE rasterio/GDAL loads its copy,
+# otherwise matplotlib fails with "DLL load failed while importing pyexpat".
+import xml.parsers.expat  # noqa: F401
 
 import numpy as np
 import pandas as pd
@@ -92,6 +100,9 @@ def city_figures(city, image, label, prob, pred, region, thr):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--reuse", action="store_true", help="re-score existing heatmaps instead of predicting again")
+    args = ap.parse_args()
     device = get_device()
     model, thr = load_trained_model(device)
     blocks = pd.read_csv(C.SPLITS_DIR / "blocks.csv")
@@ -107,11 +118,16 @@ def main():
             image, crs, transform = read_tif(P["image"])
             valid = read_tif(P["valid"])[0][0].astype(bool)
             role = "reference" if year == ry else "past"
-            print(f"[{city} {year}] ({role}) predicting {valid.shape[1]} x {valid.shape[0]} px ...")
-            prob = predict_raster(model, image, valid, device)
             out = C.PRED_DIR / city / str(year) / "heatmap.tif"
-            write_tif(out, np.where(valid, prob, -1).astype(np.float32), crs, transform, nodata=-1)
-            print(f"   heatmap -> {out}")
+            ckpt = C.MODELS_DIR / "unet_best.pt"
+            if args.reuse and out.exists() and out.stat().st_mtime > ckpt.stat().st_mtime:
+                print(f"[{city} {year}] ({role}) reusing heatmap (newer than the checkpoint)")
+                prob = np.clip(read_tif(out)[0][0], 0, 1)
+            else:
+                print(f"[{city} {year}] ({role}) predicting {valid.shape[1]} x {valid.shape[0]} px ...")
+                prob = predict_raster(model, image, valid, device)
+                write_tif(out, np.where(valid, prob, -1).astype(np.float32), crs, transform, nodata=-1)
+                print(f"   heatmap -> {out}")
             if not P["label"].exists():
                 print("   no label for this year -> not scored")
                 continue
@@ -129,15 +145,18 @@ def main():
                 tp_p, n_p, tp_r, n_r = relaxed_counts(pred, label, region)
                 if tp + fn == 0:
                     continue                      # no road in this region - nothing to score
+                n_scored = int((((label == 0) | (label == 1)) & region).sum())
                 key = (role, split)
-                a = agg.setdefault(key, dict(tp=0, fp=0, fn=0, tp_p=0, n_p=0, tp_r=0, n_r=0))
-                for k, v in zip(a, (tp, fp, fn, tp_p, n_p, tp_r, n_r)):
+                a = agg.setdefault(key, dict(tp=0, fp=0, fn=0, tp_p=0, n_p=0, tp_r=0, n_r=0, n_scored=0))
+                for k, v in zip(a, (tp, fp, fn, tp_p, n_p, tp_r, n_r, n_scored)):
                     a[k] += v
                 rows.append(dict(city=city, year=year, role=role, split=split, road_pixels=tp + fn,
+                                 road_share=(tp + fn) / max(n_scored, 1),
                                  **scores_from_counts(tp, fp, fn), **relaxed_scores(tp_p, n_p, tp_r, n_r)))
                 r = rows[-1]
-                print(f"   {split:<10} IoU {r['iou']:.3f}  F1 {r['f1']:.3f}  P {r['precision']:.3f}  "
-                      f"R {r['recall']:.3f}  | relaxed P {r['relaxed_precision']:.3f} R {r['relaxed_recall']:.3f}")
+                print(f"   {split:<10} IoU {r['iou']:.3f}  F1 {r['f1']:.3f}  P {r['precision']:.3f} "
+                      f"(chance {r['road_share']:.3f})  R {r['recall']:.3f}  | relaxed P {r['relaxed_precision']:.3f} "
+                      f"R {r['relaxed_recall']:.3f} F1 {r['relaxed_f1']:.3f}")
             if (split_map == "test_city").any() or (split_map == "test_block").any():
                 region = (split_map == "test_city") | (split_map == "test_block")
                 city_figures(f"{city}_{year}", image, label, prob, pred, region, thr)
@@ -150,15 +169,16 @@ def main():
     for (role, split), a in sorted(agg.items()):
         if role != "reference" or a["tp"] + a["fn"] == 0:
             continue
-        s = {**scores_from_counts(a["tp"], a["fp"], a["fn"]), **relaxed_scores(a["tp_p"], a["n_p"], a["tp_r"], a["n_r"])}
+        s = {**scores_from_counts(a["tp"], a["fp"], a["fn"]), **relaxed_scores(a["tp_p"], a["n_p"], a["tp_r"], a["n_r"]),
+             "road_share": (a["tp"] + a["fn"]) / max(a["n_scored"], 1)}
         summary[split] = {k: round(v, 4) for k, v in s.items()}
-        print(f"{split:<10} IoU {s['iou']:.3f}  F1 {s['f1']:.3f}  P {s['precision']:.3f}  R {s['recall']:.3f}  "
+        print(f"{split:<10} IoU {s['iou']:.3f}  F1 {s['f1']:.3f}  P {s['precision']:.3f} (chance {s['road_share']:.3f})  R {s['recall']:.3f}  "
               f"| relaxed P {s['relaxed_precision']:.3f} R {s['relaxed_recall']:.3f} F1 {s['relaxed_f1']:.3f}")
     past = df[df.role == "past"] if len(df) else df
     if len(past):
         print("\n=== past years, scored against THAT year's OSM (incomplete -> precision is pessimistic) ===")
-        print(past[["city", "year", "split", "iou", "f1", "precision", "recall", "relaxed_precision",
-                    "relaxed_recall"]].round(3).to_string(index=False))
+        print(past[["city", "year", "split", "iou", "f1", "precision", "road_share", "recall",
+                    "relaxed_precision", "relaxed_recall"]].round(3).to_string(index=False))
         summary["past"] = past.round(4).to_dict(orient="records")
     write_json(C.PRED_DIR / "metrics_summary.json", summary)
 

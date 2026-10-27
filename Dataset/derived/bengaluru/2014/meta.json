@@ -1,0 +1,26 @@
+{
+  "city": "bengaluru",
+  "year": 2014,
+  "is_reference": false,
+  "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\bengaluru\\landsat_rgb_2014.tif",
+  "label_source": "pbf:bengaluru_14.osm.pbf (OSM 2014)",
+  "label_mode": "major",
+  "buffer_m": 20,
+  "stretch_limits": [
+    [
+      0.05039093010127545,
+      0.2003520146012306
+    ],
+    [
+      0.056644142046570777,
+      0.15586214661598205
+    ],
+    [
+      0.027597937360405923,
+      0.10093576982617378
+    ]
+  ],
+  "valid_pct": 58.176169040982685,
+  "road_pct": 10.252780789463117,
+  "ignored_pct": 20.62979359916476
+}

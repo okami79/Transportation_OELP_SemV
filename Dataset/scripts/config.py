@@ -52,20 +52,29 @@ USE_BOUNDARY = True        # pixels outside data/osm/<city>/boundary.geojson are
 # Labels from OSM
 # label values: 0 = background, 1 = target road, 2 = other road (ignored), 255 = no data (ignored)
 # ----------------------------------------------------------------------------
-TARGET_HIGHWAYS = {
+# TARGET_LEVEL = "tertiary" : target = motorway ... tertiary   (run 1)
+# TARGET_LEVEL = "secondary": target = motorway ... secondary; tertiary becomes IGNORED.
+#   In Indian city OSM, tertiary streets are dense (target was 9-12% of pixels) and many are
+#   not visible at 30 m, which pushes the model towards "built-up = road".
+TARGET_LEVEL = "tertiary"
+_ARTERIAL = {
     "motorway", "motorway_link", "trunk", "trunk_link",
     "primary", "primary_link", "secondary", "secondary_link",
-    "tertiary", "tertiary_link",
 }
+_TERTIARY = {"tertiary", "tertiary_link"}
+_MINOR = {"residential", "unclassified", "living_street", "service", "road", "track"}
+TARGET_HIGHWAYS = _ARTERIAL | (_TERTIARY if TARGET_LEVEL == "tertiary" else set())
 # Real roads, but mostly narrower than one 30 m pixel and packed together in city cores.
 # They are IGNORED in the loss and the metrics (neither "road" nor "background").
-IGNORE_HIGHWAYS = {
-    "residential", "unclassified", "living_street", "service", "road", "track",
-}
+IGNORE_HIGHWAYS = _MINOR | (set() if TARGET_LEVEL == "tertiary" else _TERTIARY)
 # "major": target = TARGET_HIGHWAYS, ignore = IGNORE_HIGHWAYS  (recommended at 30 m)
 # "all"  : target = TARGET_HIGHWAYS + IGNORE_HIGHWAYS          (ablation experiment)
 LABEL_MODE = "major"
-ROAD_BUFFER_M = 20         # half-width; 20 m -> 40 m wide corridor = 1-2 pixels
+ROAD_BUFFER_M = 20         # target roads: half-width; 20 m -> 40 m wide corridor = 1-2 pixels
+# Ignored (minor) roads: 0 = only the pixels the centre-line crosses are ignored. A buffer here
+# would wipe out most of a dense city (Hyderabad: 54% of pixels at 20 m), leaving the model almost
+# no urban background to learn from and hiding false alarms from the metrics.
+IGNORE_BUFFER_M = 0
 
 # ----------------------------------------------------------------------------
 # Chips and split

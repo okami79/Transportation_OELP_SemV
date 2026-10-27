@@ -19,6 +19,10 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+# Windows: load Python's own XML (expat) DLL BEFORE rasterio/GDAL loads its copy,
+# otherwise matplotlib fails with "DLL load failed while importing pyexpat".
+import xml.parsers.expat  # noqa: F401
+
 import numpy as np
 import pandas as pd
 

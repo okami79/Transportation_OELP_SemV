@@ -1,0 +1,26 @@
+{
+  "city": "kamrupMetro",
+  "year": 2025,
+  "is_reference": true,
+  "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\kamrupMetro\\landsat_rgb_2025.tif",
+  "label_source": "pbf:kamrupMetro_26.osm.pbf (OSM 2026)",
+  "label_mode": "major",
+  "buffer_m": 20,
+  "stretch_limits": [
+    [
+      0.015114910453557968,
+      0.12705201148986817
+    ],
+    [
+      0.026972581148147583,
+      0.11101965993642805
+    ],
+    [
+      0.0115322345495224,
+      0.08224900394678111
+    ]
+  ],
+  "valid_pct": 51.660054144884235,
+  "road_pct": 2.005213392183526,
+  "ignored_pct": 8.445514630477112
+}

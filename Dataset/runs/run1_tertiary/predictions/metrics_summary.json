@@ -1,0 +1,93 @@
+{
+  "threshold": 0.35,
+  "test_cities": [
+    "bengaluru"
+  ],
+  "test_block": {
+    "precision": 0.2657,
+    "recall": 0.5902,
+    "f1": 0.3665,
+    "iou": 0.2243,
+    "relaxed_precision": 0.4446,
+    "relaxed_recall": 0.7067,
+    "relaxed_f1": 0.5458,
+    "road_share": 0.0784
+  },
+  "test_city": {
+    "precision": 0.3655,
+    "recall": 0.6334,
+    "f1": 0.4636,
+    "iou": 0.3017,
+    "relaxed_precision": 0.5627,
+    "relaxed_recall": 0.7501,
+    "relaxed_f1": 0.643,
+    "road_share": 0.2119
+  },
+  "train": {
+    "precision": 0.3109,
+    "recall": 0.7761,
+    "f1": 0.444,
+    "iou": 0.2853,
+    "relaxed_precision": 0.5327,
+    "relaxed_recall": 0.8543,
+    "relaxed_f1": 0.6562,
+    "road_share": 0.0803
+  },
+  "val": {
+    "precision": 0.2751,
+    "recall": 0.578,
+    "f1": 0.3727,
+    "iou": 0.2291,
+    "relaxed_precision": 0.4664,
+    "relaxed_recall": 0.7078,
+    "relaxed_f1": 0.5623,
+    "road_share": 0.0683
+  },
+  "past": [
+    {
+      "city": "bengaluru",
+      "year": 2014,
+      "role": "past",
+      "split": "test_city",
+      "road_pixels": 81195,
+      "road_share": 0.1303,
+      "precision": 0.234,
+      "recall": 0.6133,
+      "f1": 0.3388,
+      "iou": 0.2039,
+      "relaxed_precision": 0.4541,
+      "relaxed_recall": 0.7121,
+      "relaxed_f1": 0.5545
+    },
+    {
+      "city": "bengaluru",
+      "year": 2018,
+      "role": "past",
+      "split": "test_city",
+      "road_pixels": 73661,
+      "road_share": 0.1294,
+      "precision": 0.2319,
+      "recall": 0.627,
+      "f1": 0.3386,
+      "iou": 0.2038,
+      "relaxed_precision": 0.4305,
+      "relaxed_recall": 0.7313,
+      "relaxed_f1": 0.542
+    },
+    {
+      "city": "bengaluru",
+      "year": 2022,
+      "role": "past",
+      "split": "test_city",
+      "road_pixels": 75225,
+      "road_share": 0.1554,
+      "precision": 0.2849,
+      "recall": 0.6226,
+      "f1": 0.391,
+      "iou": 0.243,
+      "relaxed_precision": 0.4824,
+      "relaxed_recall": 0.7352,
+      "relaxed_f1": 0.5826
+    }
+  ]
+}

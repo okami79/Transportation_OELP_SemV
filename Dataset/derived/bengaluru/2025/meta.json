@@ -1,0 +1,26 @@
+{
+  "city": "bengaluru",
+  "year": 2025,
+  "is_reference": true,
+  "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\bengaluru\\landsat_rgb_2025.tif",
+  "label_source": "pbf:southern-zone-260819.osm.pbf",
+  "label_mode": "major",
+  "buffer_m": 20,
+  "stretch_limits": [
+    [
+      8796.97412109375,
+      14115.411328125
+    ],
+    [
+      9039.11953125,
+      12922.1515625
+    ],
+    [
+      8123.392626953125,
+      11094.826269531246
+    ]
+  ],
+  "valid_pct": 58.176169040982685,
+  "road_pct": 11.714954021603823,
+  "ignored_pct": 44.18405914950006
+}

@@ -25,6 +25,10 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+# Windows: load Python's own XML (expat) DLL BEFORE rasterio/GDAL loads its copy,
+# otherwise matplotlib fails with "DLL load failed while importing pyexpat".
+import xml.parsers.expat  # noqa: F401
+
 import numpy as np
 import pandas as pd
 import torch
@@ -185,7 +189,7 @@ def main():
                    best_val_precision=best["val_precision"], best_val_recall=best["val_recall"],
                    best_threshold=best["threshold"], pos_weight=pos_weight_val,
                    train_chips=len(Xtr), val_chips=len(Xva), train_cities=sorted(tr.city.unique().tolist()),
-                   encoder=C.ENCODER, pretrained=pretrained, label_mode=C.LABEL_MODE,
+                   encoder=C.ENCODER, pretrained=pretrained, label_mode=C.LABEL_MODE, target_level=C.TARGET_LEVEL,
                    buffer_m=C.ROAD_BUFFER_M, chip=C.CHIP_SIZE, device=device)
     write_json(C.MODELS_DIR / "train_summary.json", summary)
 

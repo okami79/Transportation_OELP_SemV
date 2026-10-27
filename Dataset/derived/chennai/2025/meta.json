@@ -1,0 +1,26 @@
+{
+  "city": "chennai",
+  "year": 2025,
+  "is_reference": true,
+  "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\chennai\\landsat_rgb_2025.tif",
+  "label_source": "pbf:chennai_26.osm.pbf (OSM 2026)",
+  "label_mode": "major",
+  "buffer_m": 20,
+  "stretch_limits": [
+    [
+      0.038075397908687594,
+      0.1744784951210022
+    ],
+    [
+      0.05245763435959816,
+      0.15600107312202457
+    ],
+    [
+      0.025236581265926362,
+      0.11707503050565721
+    ]
+  ],
+  "valid_pct": 48.14764550120937,
+  "road_pct": 10.17306933421862,
+  "ignored_pct": 37.790458532470595
+}

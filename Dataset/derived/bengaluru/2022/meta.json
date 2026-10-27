@@ -1,0 +1,26 @@
+{
+  "city": "bengaluru",
+  "year": 2022,
+  "is_reference": false,
+  "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\bengaluru\\landsat_rgb_2022.tif",
+  "label_source": "pbf:bengaluru_22.osm.pbf (OSM 2022)",
+  "label_mode": "major",
+  "buffer_m": 20,
+  "stretch_limits": [
+    [
+      0.04970087893307209,
+      0.17390105426311492
+    ],
+    [
+      0.05641557238996029,
+      0.14456332772970198
+    ],
+    [
+      0.027682015486061574,
+      0.09647284969687461
+    ]
+  ],
+  "valid_pct": 58.176169040982685,
+  "road_pct": 9.49684776934506,
+  "ignored_pct": 38.22267899449866
+}

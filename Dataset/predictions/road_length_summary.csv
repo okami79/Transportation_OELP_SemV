@@ -1,0 +1,8 @@
+city,year,pred_km,pred_segments,osm_km
+bengaluru,2014,1232.0,3477,1502.0
+bengaluru,2018,1350.7,3874,1367.6
+bengaluru,2022,1371.3,4060,1370.7
+bengaluru,2025,1513.5,4458,1620.1
+chennai,2025,961.7,2794,866.8
+hyderabad,2025,1215.6,3318,1052.7
+kamrupMetro,2025,354.0,981,424.6

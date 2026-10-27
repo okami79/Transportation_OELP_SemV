@@ -4,6 +4,7 @@ Nothing in here runs on its own.
 """
 from __future__ import annotations
 
+import xml.parsers.expat  # noqa: F401  (load before rasterio on Windows)
 import json
 import random
 import re
@@ -312,21 +313,24 @@ def strict_counts(pred: np.ndarray, label: np.ndarray, region: np.ndarray | None
 
 def relaxed_counts(pred: np.ndarray, label: np.ndarray, region: np.ndarray | None = None,
                    rho: int = C.RELAX_PX):
-    """Relaxed precision/recall (Mnih & Hinton 2010): a prediction is correct if a road is within
-    rho pixels; a road is found if a prediction is within rho pixels. Ignored roads (label 2)
-    count as real roads for precision only."""
+    """Relaxed precision/recall (Mnih & Hinton 2010) with a rho-pixel tolerance.
+    precision: of the predicted pixels on scored ground (label 0 or 1), the share within rho px
+               of a TARGET road. (Ignored minor roads do NOT count: in dense cores almost every
+               pixel is next to some street, which would make precision meaningless.)
+    recall   : of the target-road pixels, the share with a prediction within rho px."""
     from scipy.ndimage import binary_dilation
     st = np.ones((2 * rho + 1, 2 * rho + 1), bool)
-    valid = label != 255
+    scored = (label == 0) | (label == 1)
     if region is not None:
-        valid &= region
-    pred = pred.astype(bool) & valid
-    target = (label == 1) & valid
-    any_road = (label == 1) | (label == 2)
-    near_road = binary_dilation(any_road, st)
+        scored &= region
+    pred = pred.astype(bool)
+    target = label == 1
+    near_target = binary_dilation(target, st)
     near_pred = binary_dilation(pred, st)
-    tp_p = int((pred & near_road).sum()); n_p = int(pred.sum())
-    tp_r = int((target & near_pred).sum()); n_r = int(target.sum())
+    p = pred & scored
+    t = target & scored
+    tp_p = int((p & near_target).sum()); n_p = int(p.sum())
+    tp_r = int((t & near_pred).sum()); n_r = int(t.sum())
     return tp_p, n_p, tp_r, n_r
 
 
