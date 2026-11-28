@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 import geopandas as gpd
+import pyogrio
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 OSM_DIR = REPO_ROOT / "Dataset" / "data" / "osm"
@@ -66,8 +67,8 @@ def resolve_pbf(osm_file: str) -> Path:
     )
 
 
-def prepare_polygon_file(boundary_path: Path) -> tuple[Path, Path | None]:
-    """Ensure the polygon file is EPSG:4326 and contains only Polygon/MultiPolygon."""
+def prepare_polygon_file(boundary_path: Path) -> tuple[Path, Path | None, str]:
+    """Ensure the polygon file is EPSG:4326 and return (poly_path, tmp_path, utm_crs)."""
     gdf = gpd.read_file(boundary_path)
     gdf = gdf.set_crs("EPSG:4326") if gdf.crs is None else gdf.to_crs("EPSG:4326")
     polys = gdf[
@@ -76,8 +77,10 @@ def prepare_polygon_file(boundary_path: Path) -> tuple[Path, Path | None]:
     if polys.empty:
         raise ValueError(f"No Polygon/MultiPolygon geometries found in {boundary_path}")
 
+    utm_crs = polys.estimate_utm_crs().to_string()
+
     if len(polys) == len(gdf) and len(polys) == 1:
-        return boundary_path, None
+        return boundary_path, None, utm_crs
 
     dissolved = gpd.GeoDataFrame(
         geometry=[polys.geometry.union_all()], crs="EPSG:4326"
@@ -86,7 +89,7 @@ def prepare_polygon_file(boundary_path: Path) -> tuple[Path, Path | None]:
     os.close(fd)
     tmp_path = Path(tmp_name)
     dissolved.to_file(tmp_path, driver="GeoJSON")
-    return tmp_path, tmp_path
+    return tmp_path, tmp_path, utm_crs
 
 
 def extract_city_roads(
@@ -116,7 +119,7 @@ def extract_city_roads(
                     f"Output already exists: {existing} (pass --overwrite to replace it)"
                 )
 
-    poly_path, tmp_poly = prepare_polygon_file(boundary_path)
+    poly_path, tmp_poly, utm_crs = prepare_polygon_file(boundary_path)
     try:
         extract_cmd = [
             "osmium",
@@ -141,6 +144,8 @@ def extract_city_roads(
             "ogr2ogr",
             "-f",
             "GeoJSON",
+            "-t_srs",
+            utm_crs,
             "-nln",
             "major_roads",
             "-where",
@@ -161,6 +166,13 @@ def extract_city_roads(
             city_roads_path.unlink(missing_ok=True)
             major_roads_path.unlink(missing_ok=True)
         subprocess.run(city_roads_cmd, check=True)
+        info = pyogrio.read_info(str(city_roads_path))
+        if info["features"] == 0 or "highway" not in info["fields"]:
+            raise ValueError(
+                f"No highway features found in {pbf_path.name} inside {boundary_path} "
+                f"(extracted {info['features']} features). Make sure you selected the "
+                f"correct regional .osm.pbf file for '{city}'."
+            )
         subprocess.run(major_roads_cmd, check=True)
 
         print(f"Saved extracted OSM PBF to: {out_pbf}")
