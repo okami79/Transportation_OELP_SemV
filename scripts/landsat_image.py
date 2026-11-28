@@ -1,19 +1,24 @@
 import ee
 import geemap
+import geopandas as gpd
 import os
 
 PROJECT_ID = "dev-guild-454809-b2"
-CITY_NAME = "trivandrum"
+CITY_NAME = "ahmedabad"
+BASE_DIR = "/home/peepeezii/Transportation_OELP_SemV"
 
 
 # Authenticate with Google Earth Engine
 # ee.Authenticate()
 ee.Initialize(project=PROJECT_ID)
 
-# Load your city boundary from Earth Engine Assets
-city = ee.FeatureCollection(
-    f"projects/{PROJECT_ID}/assets/{CITY_NAME}"
-)
+# Load your city boundary from local boundary.geojson
+boundary_path = f"{BASE_DIR}/Dataset/data/osm/{CITY_NAME}/boundary.geojson"
+gdf = gpd.read_file(boundary_path)
+gdf = gdf.set_crs("EPSG:4326") if gdf.crs is None else gdf.to_crs("EPSG:4326")
+gdf = gdf[gdf.geometry.notna() & gdf.geometry.geom_type.isin(["Polygon", "MultiPolygon"])]
+gdf = gpd.GeoDataFrame(geometry=[gdf.geometry.union_all()], crs="EPSG:4326")
+city = geemap.gdf_to_ee(gdf)
 
 # Get Landsat 8 imagery for 2025
 image = (
