@@ -2,3 +2,4 @@ venv/
 *:Zone.Identifier
 Dataset/other_resources
 *.aux.xml
+__pycache__/
