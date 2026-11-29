@@ -2,4 +2,13 @@ venv/
 *:Zone.Identifier
 Dataset/other_resources
 *.aux.xml
+<<<<<<< Updated upstream
 __pycache__/
+=======
+Dataset/derived/
+Dataset/tiles/
+Dataset/models/*.pt
+Dataset/predictions/**/*.tif
+__pycache__/
+*.aux.xml
+>>>>>>> Stashed changes
