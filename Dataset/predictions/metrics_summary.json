@@ -4,44 +4,44 @@
     "bengaluru"
   ],
   "test_block": {
-    "precision": 0.2786,
-    "recall": 0.6608,
-    "f1": 0.3919,
-    "iou": 0.2437,
-    "relaxed_precision": 0.463,
-    "relaxed_recall": 0.7641,
-    "relaxed_f1": 0.5766,
-    "road_share": 0.0663
+    "precision": 0.2805,
+    "recall": 0.5369,
+    "f1": 0.3684,
+    "iou": 0.2258,
+    "relaxed_precision": 0.487,
+    "relaxed_recall": 0.6736,
+    "relaxed_f1": 0.5653,
+    "road_share": 0.0938
   },
   "test_city": {
-    "precision": 0.3655,
-    "recall": 0.6334,
-    "f1": 0.4636,
-    "iou": 0.3017,
-    "relaxed_precision": 0.5627,
-    "relaxed_recall": 0.7501,
-    "relaxed_f1": 0.643,
+    "precision": 0.3694,
+    "recall": 0.6869,
+    "f1": 0.4804,
+    "iou": 0.3162,
+    "relaxed_precision": 0.5616,
+    "relaxed_recall": 0.8318,
+    "relaxed_f1": 0.6705,
     "road_share": 0.2119
   },
   "train": {
-    "precision": 0.3071,
-    "recall": 0.7394,
-    "f1": 0.434,
-    "iou": 0.2771,
-    "relaxed_precision": 0.5243,
-    "relaxed_recall": 0.8266,
-    "relaxed_f1": 0.6416,
-    "road_share": 0.0859
+    "precision": 0.3559,
+    "recall": 0.7671,
+    "f1": 0.4862,
+    "iou": 0.3212,
+    "relaxed_precision": 0.6069,
+    "relaxed_recall": 0.8654,
+    "relaxed_f1": 0.7134,
+    "road_share": 0.1018
   },
   "val": {
-    "precision": 0.2783,
-    "recall": 0.6584,
-    "f1": 0.3912,
-    "iou": 0.2432,
-    "relaxed_precision": 0.4839,
-    "relaxed_recall": 0.7649,
-    "relaxed_f1": 0.5928,
-    "road_share": 0.054
+    "precision": 0.3258,
+    "recall": 0.6288,
+    "f1": 0.4292,
+    "iou": 0.2732,
+    "relaxed_precision": 0.5507,
+    "relaxed_recall": 0.7581,
+    "relaxed_f1": 0.638,
+    "road_share": 0.1169
   },
   "past": [
     {
@@ -51,13 +51,13 @@
       "split": "test_city",
       "road_pixels": 81195,
       "road_share": 0.1303,
-      "precision": 0.234,
-      "recall": 0.6133,
-      "f1": 0.3388,
-      "iou": 0.2039,
-      "relaxed_precision": 0.4541,
-      "relaxed_recall": 0.7121,
-      "relaxed_f1": 0.5545
+      "precision": 0.2416,
+      "recall": 0.6207,
+      "f1": 0.3478,
+      "iou": 0.2105,
+      "relaxed_precision": 0.4621,
+      "relaxed_recall": 0.7437,
+      "relaxed_f1": 0.57
     },
     {
       "city": "bengaluru",
@@ -66,13 +66,13 @@
       "split": "test_city",
       "road_pixels": 73661,
       "road_share": 0.1294,
-      "precision": 0.2319,
-      "recall": 0.627,
-      "f1": 0.3386,
-      "iou": 0.2038,
-      "relaxed_precision": 0.4305,
-      "relaxed_recall": 0.7313,
-      "relaxed_f1": 0.542
+      "precision": 0.2409,
+      "recall": 0.6672,
+      "f1": 0.354,
+      "iou": 0.215,
+      "relaxed_precision": 0.4407,
+      "relaxed_recall": 0.7947,
+      "relaxed_f1": 0.567
     },
     {
       "city": "bengaluru",
@@ -81,13 +81,13 @@
       "split": "test_city",
       "road_pixels": 75225,
       "road_share": 0.1554,
-      "precision": 0.2849,
-      "recall": 0.6226,
-      "f1": 0.391,
-      "iou": 0.243,
-      "relaxed_precision": 0.4824,
-      "relaxed_recall": 0.7352,
-      "relaxed_f1": 0.5826
+      "precision": 0.2851,
+      "recall": 0.6624,
+      "f1": 0.3987,
+      "iou": 0.249,
+      "relaxed_precision": 0.4774,
+      "relaxed_recall": 0.8053,
+      "relaxed_f1": 0.5994
     }
   ]
 }

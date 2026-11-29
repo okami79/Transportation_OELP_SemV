@@ -115,3 +115,4 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 # ----------------------------------------------------------------------------
 RELAX_PX = 1               # tolerance for relaxed precision/recall (1 px = 30 m)
 MIN_SEGMENT_PX = 4         # 07: drop vector segments shorter than this many pixels
+CHANGE_TOL_PX = 1          # 06: a road within this many pixels in the other year counts as the same road

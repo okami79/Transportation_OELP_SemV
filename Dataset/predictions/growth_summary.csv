@@ -1,5 +1,5 @@
-city,year,road_km2,osm_road_km2,osm_found_pct,new_vs_prev_km2,lost_vs_prev_km2
-bengaluru,2014,275.15,73.53,61.1,,
-bengaluru,2018,290.54,66.72,62.5,73.3,57.91
-bengaluru,2022,287.02,68.11,62.1,66.49,70.02
-bengaluru,2025,310.88,84.02,63.1,77.74,53.87
+city,year,road_km2,centreline_km,osm_road_km2,osm_found_pct,px_new_km2,px_lost_km2,tol_new_km,tol_lost_km,churn_pct
+bengaluru,2014,261.0,2165.7,73.53,61.8,,,,,
+bengaluru,2018,285.7,2433.2,66.72,66.5,88.47,63.77,409.1,214.2,13.6
+bengaluru,2022,292.4,2546.7,68.11,66.0,85.56,78.87,357.2,293.8,13.1
+bengaluru,2025,320.88,2762.3,84.02,68.4,91.38,62.9,367.4,189.1,10.5
