@@ -1,0 +1,678 @@
+{
+  "ahmedabad/2025": {
+    "city": "ahmedabad",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\ahmedabad\\landsat_rgb_2025.tif",
+    "label_source": "pbf:ahmedabad_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.06571213409304619,
+        0.17716503083705895
+      ],
+      [
+        0.068582411557436,
+        0.14773387044668196
+      ],
+      [
+        0.033711376711726186,
+        0.10008694455027578
+      ]
+    ],
+    "valid_pct": 39.19075863908807,
+    "road_pct": 2.6497956971683765,
+    "ignored_pct": 2.9978005948650157
+  },
+  "bengaluru/2014": {
+    "city": "bengaluru",
+    "year": 2014,
+    "is_reference": false,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\bengaluru\\landsat_rgb_2014.tif",
+    "label_source": "pbf:bengaluru_14.osm.pbf (OSM 2014)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.05039093010127545,
+        0.2003520146012306
+      ],
+      [
+        0.056644142046570777,
+        0.15586214661598205
+      ],
+      [
+        0.027597937360405923,
+        0.10093576982617378
+      ]
+    ],
+    "valid_pct": 58.176169040982685,
+    "road_pct": 10.252780789463117,
+    "ignored_pct": 20.62979359916476
+  },
+  "bengaluru/2018": {
+    "city": "bengaluru",
+    "year": 2018,
+    "is_reference": false,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\bengaluru\\landsat_rgb_2018.tif",
+    "label_source": "pbf:bengaluru_18.osm.pbf (OSM 2018)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.0496806837618351,
+        0.18730450719594952
+      ],
+      [
+        0.058227358385920525,
+        0.1502737984061241
+      ],
+      [
+        0.02718272414058447,
+        0.09804201200604433
+      ]
+    ],
+    "valid_pct": 58.176169040982685,
+    "road_pct": 9.302343091193832,
+    "ignored_pct": 27.415999076416497
+  },
+  "bengaluru/2022": {
+    "city": "bengaluru",
+    "year": 2022,
+    "is_reference": false,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\bengaluru\\landsat_rgb_2022.tif",
+    "label_source": "pbf:bengaluru_22.osm.pbf (OSM 2022)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.04970087893307209,
+        0.17390105426311492
+      ],
+      [
+        0.05641557238996029,
+        0.14456332772970198
+      ],
+      [
+        0.027682015486061574,
+        0.09647284969687461
+      ]
+    ],
+    "valid_pct": 58.176169040982685,
+    "road_pct": 9.49684776934506,
+    "ignored_pct": 38.22267899449866
+  },
+  "bengaluru/2025": {
+    "city": "bengaluru",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\bengaluru\\landsat_rgb_2025.tif",
+    "label_source": "mask:road_mask_26.tif (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        8796.97412109375,
+        14115.411328125
+      ],
+      [
+        9039.11953125,
+        12922.1515625
+      ],
+      [
+        8123.392626953125,
+        11094.826269531246
+      ]
+    ],
+    "valid_pct": 58.176169040982685,
+    "road_pct": 8.779690197968117,
+    "ignored_pct": 0.0
+  },
+  "bhopal/2025": {
+    "city": "bhopal",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\bhopal\\landsat_rgb_2025.tif",
+    "label_source": "pbf:bhopal_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.043509626388549806,
+        0.1341246694326398
+      ],
+      [
+        0.05246881246566772,
+        0.11288754492998122
+      ],
+      [
+        0.026692252978682517,
+        0.07754050046205516
+      ]
+    ],
+    "valid_pct": 59.09828987268736,
+    "road_pct": 1.9210950274156608,
+    "ignored_pct": 7.87288207479563
+  },
+  "chandigarh/2025": {
+    "city": "chandigarh",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\chandigarh\\landsat_rgb_2025.tif",
+    "label_source": "pbf:chandigarh_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.03963269352912903,
+        0.1469730621576309
+      ],
+      [
+        0.04949242174625397,
+        0.1291705799102783
+      ],
+      [
+        0.02841292731463909,
+        0.09389493823051448
+      ]
+    ],
+    "valid_pct": 56.403715332286765,
+    "road_pct": 11.938613784838996,
+    "ignored_pct": 23.796049325447445
+  },
+  "chennai/2025": {
+    "city": "chennai",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\chennai\\landsat_rgb_2025.tif",
+    "label_source": "pbf:chennai_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.038075397908687594,
+        0.1744784951210022
+      ],
+      [
+        0.05245763435959816,
+        0.15600107312202457
+      ],
+      [
+        0.025236581265926362,
+        0.11707503050565721
+      ]
+    ],
+    "valid_pct": 48.14764550120937,
+    "road_pct": 10.17306933421862,
+    "ignored_pct": 37.790458532470595
+  },
+  "gurugram/2025": {
+    "city": "gurugram",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\gurugram\\landsat_rgb_2025.tif",
+    "label_source": "pbf:gurugram_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.050867388397455214,
+        0.16178672313690182
+      ],
+      [
+        0.05885705500841141,
+        0.1345663547515869
+      ],
+      [
+        0.031856784224510194,
+        0.08687078207731247
+      ]
+    ],
+    "valid_pct": 47.48220659874795,
+    "road_pct": 2.7514131232666212,
+    "ignored_pct": 11.843101187908978
+  },
+  "guwahati/2025": {
+    "city": "guwahati",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\guwahati\\landsat_rgb_2025.tif",
+    "label_source": "pbf:guwahati_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.031191803365945816,
+        0.11427800804376594
+      ],
+      [
+        0.04280447155237198,
+        0.10838151305913923
+      ],
+      [
+        0.025901880189776422,
+        0.08403552889823913
+      ]
+    ],
+    "valid_pct": 32.53659724185594,
+    "road_pct": 6.41571826838364,
+    "ignored_pct": 20.741259247637554
+  },
+  "hyderabad/2025": {
+    "city": "hyderabad",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\hyderabad\\landsat_rgb_2025.tif",
+    "label_source": "pbf:hyderabad_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.05478816531598568,
+        0.17093270689249035
+      ],
+      [
+        0.06290354296565055,
+        0.14585354655981064
+      ],
+      [
+        0.03461986482143402,
+        0.1017098696529865
+      ]
+    ],
+    "valid_pct": 48.66200815885483,
+    "road_pct": 8.890194712006945,
+    "ignored_pct": 43.81433557554318
+  },
+  "indore/2025": {
+    "city": "indore",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\indore\\landsat_rgb_2025.tif",
+    "label_source": "pbf:indore_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.05006817519664764,
+        0.13326335608959197
+      ],
+      [
+        0.056328876167535784,
+        0.11600226819515218
+      ],
+      [
+        0.029077298045158385,
+        0.08093474775552746
+      ]
+    ],
+    "valid_pct": 54.3628123219714,
+    "road_pct": 2.218976393392611,
+    "ignored_pct": 6.175976611598945
+  },
+  "jaipur/2025": {
+    "city": "jaipur",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\jaipur\\landsat_rgb_2025.tif",
+    "label_source": "pbf:jaipur_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.06242874227464199,
+        0.19216870546340942
+      ],
+      [
+        0.06192183904349804,
+        0.14830760657787323
+      ],
+      [
+        0.033031994253396986,
+        0.09188633248209953
+      ]
+    ],
+    "valid_pct": 59.93834811936745,
+    "road_pct": 2.2158017840286885,
+    "ignored_pct": 5.056026424304736
+  },
+  "kamrupMetro/2025": {
+    "city": "kamrupMetro",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\kamrupMetro\\landsat_rgb_2025.tif",
+    "label_source": "pbf:kamrupMetro_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.015114910453557968,
+        0.12705201148986817
+      ],
+      [
+        0.026972581148147583,
+        0.11101965993642805
+      ],
+      [
+        0.0115322345495224,
+        0.08224900394678111
+      ]
+    ],
+    "valid_pct": 51.660054144884235,
+    "road_pct": 2.005213392183526,
+    "ignored_pct": 8.445514630477112
+  },
+  "kanpur/2025": {
+    "city": "kanpur",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\kanpur\\landsat_rgb_2025.tif",
+    "label_source": "pbf:kanpur_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.060171413868665695,
+        0.17287228673696514
+      ],
+      [
+        0.07122236803174019,
+        0.15008078187704071
+      ],
+      [
+        0.04011236011981964,
+        0.1063189652562141
+      ]
+    ],
+    "valid_pct": 43.24615661387114,
+    "road_pct": 3.0775136381930284,
+    "ignored_pct": 15.313669984476304
+  },
+  "kochi/2025": {
+    "city": "kochi",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\kochi\\landsat_rgb_2025.tif",
+    "label_source": "pbf:kochi_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.01941536832600832,
+        0.1046895869076252
+      ],
+      [
+        0.030315893702208996,
+        0.0958310142159462
+      ],
+      [
+        0.012934381142258644,
+        0.07426346093416214
+      ]
+    ],
+    "valid_pct": 59.417455743104156,
+    "road_pct": 3.9024468426772563,
+    "ignored_pct": 9.96234773115491
+  },
+  "kolkata/2025": {
+    "city": "kolkata",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\kolkata\\landsat_rgb_2025.tif",
+    "label_source": "pbf:kolkata_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.04604418314993382,
+        0.10964416265487673
+      ],
+      [
+        0.06609459370374679,
+        0.10884759277105333
+      ],
+      [
+        0.039791382104158404,
+        0.08635617643594742
+      ]
+    ],
+    "valid_pct": 39.758669568454515,
+    "road_pct": 11.39475840213193,
+    "ignored_pct": 42.708849135253395
+  },
+  "lucknow/2025": {
+    "city": "lucknow",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\lucknow\\landsat_rgb_2025.tif",
+    "label_source": "pbf:lucknow_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.054691347479820254,
+        0.16814058542251584
+      ],
+      [
+        0.06406882286071777,
+        0.1461973750591278
+      ],
+      [
+        0.03676844090223312,
+        0.10358012229204178
+      ]
+    ],
+    "valid_pct": 63.06534778491003,
+    "road_pct": 8.152708948624252,
+    "ignored_pct": 32.36483861202287
+  },
+  "Nagpur/2025": {
+    "city": "Nagpur",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\Nagpur\\landsat_rgb_2025.tif",
+    "label_source": "pbf:Nagpur_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.030103240348398685,
+        0.13098301380872726
+      ],
+      [
+        0.043328696638345716,
+        0.10549720793962478
+      ],
+      [
+        0.019256558939814566,
+        0.07046744972467422
+      ]
+    ],
+    "valid_pct": 52.285295227143436,
+    "road_pct": 2.158708126158907,
+    "ignored_pct": 2.599615549236935
+  },
+  "naviMumbai/2025": {
+    "city": "naviMumbai",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\naviMumbai\\landsat_rgb_2025.tif",
+    "label_source": "pbf:naviMumbai_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.03903332985937595,
+        0.13410164564847943
+      ],
+      [
+        0.04808098934590817,
+        0.11678215339779853
+      ],
+      [
+        0.028168993070721626,
+        0.09258729219436646
+      ]
+    ],
+    "valid_pct": 63.3101876966475,
+    "road_pct": 10.020907236988672,
+    "ignored_pct": 20.811269343478486
+  },
+  "newDelhi/2025": {
+    "city": "newDelhi",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\newDelhi\\landsat_rgb_2025.tif",
+    "label_source": "pbf:newDelhi_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.04589733675122261,
+        0.18800743579864485
+      ],
+      [
+        0.06132822275161743,
+        0.16538433134555808
+      ],
+      [
+        0.03516457304358482,
+        0.1230012235045433
+      ]
+    ],
+    "valid_pct": 45.572034844762115,
+    "road_pct": 11.147598835442542,
+    "ignored_pct": 26.09569368609883
+  },
+  "pune/2025": {
+    "city": "pune",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\pune\\landsat_rgb_2025.tif",
+    "label_source": "pbf:pune_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.03333183601498604,
+        0.15289365053176884
+      ],
+      [
+        0.0446324173361063,
+        0.11672595366835598
+      ],
+      [
+        0.023813750594854355,
+        0.08002890795469286
+      ]
+    ],
+    "valid_pct": 48.06537332571262,
+    "road_pct": 2.7015075869586433,
+    "ignored_pct": 5.010174175064399
+  },
+  "srinagar/2025": {
+    "city": "srinagar",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\srinagar\\landsat_rgb_2025.tif",
+    "label_source": "pbf:srinagar_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.020889158174395562,
+        0.13548497408628468
+      ],
+      [
+        0.02781479973345995,
+        0.12227353528141978
+      ],
+      [
+        0.012532835081219672,
+        0.09339159578084946
+      ]
+    ],
+    "valid_pct": 23.638744228629932,
+    "road_pct": 2.1530901216058638,
+    "ignored_pct": 10.101893497695597
+  },
+  "surat/2025": {
+    "city": "surat",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\surat\\landsat_rgb_2025.tif",
+    "label_source": "pbf:surat_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.045858584344387054,
+        0.13741489648818975
+      ],
+      [
+        0.05272058323025704,
+        0.11646761298179631
+      ],
+      [
+        0.02769979424774647,
+        0.08256364017724993
+      ]
+    ],
+    "valid_pct": 44.20079190296336,
+    "road_pct": 2.774682772580349,
+    "ignored_pct": 7.649558625295873
+  },
+  "trivandrum/2025": {
+    "city": "trivandrum",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\trivandrum\\landsat_rgb_2025.tif",
+    "label_source": "pbf:trivandrum_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.030415678024291994,
+        0.13541975319385496
+      ],
+      [
+        0.042795795500278476,
+        0.11447042196989056
+      ],
+      [
+        0.021907383278012275,
+        0.08651258826255794
+      ]
+    ],
+    "valid_pct": 36.00707188913564,
+    "road_pct": 7.975435064840343,
+    "ignored_pct": 31.018627922920952
+  },
+  "vizag/2025": {
+    "city": "vizag",
+    "year": 2025,
+    "is_reference": true,
+    "source_image": "C:\\Users\\satya\\Desktop\\OELP-1\\Transportation_OELP_SemV\\Dataset\\data\\imagery\\vizag\\landsat_rgb_2025.tif",
+    "label_source": "pbf:vizag_26.osm.pbf (OSM 2026)",
+    "label_mode": "major",
+    "buffer_m": 20,
+    "stretch_limits": [
+      [
+        0.02690193448215723,
+        0.13192000120878197
+      ],
+      [
+        0.0445326629281044,
+        0.11288049459457396
+      ],
+      [
+        0.01714516781270504,
+        0.0778744214773178
+      ]
+    ],
+    "valid_pct": 38.17988257753523,
+    "road_pct": 4.848672187735684,
+    "ignored_pct": 11.5583483204734
+  }
+}

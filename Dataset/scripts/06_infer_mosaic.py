@@ -191,6 +191,11 @@ def main():
         pd.DataFrame(stats).to_csv(C.PRED_DIR / "growth_summary.csv", index=False)
         pd.DataFrame(age_rows).to_csv(C.PRED_DIR / "road_age_summary.csv", index=False)
         print(f"\nwrote {C.PRED_DIR / 'growth_summary.csv'} and road_age_summary.csv")
+    try:                                   # keep this run for the website (Dataset/run_history/)
+        import run_history
+        run_history.sync()
+    except Exception as ex:
+        print(f"(run history not updated: {ex!r})")
 
 
 if __name__ == "__main__":

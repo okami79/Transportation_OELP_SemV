@@ -133,6 +133,11 @@ def main():
     df = pd.DataFrame(rows)
     df.to_csv(C.PRED_DIR / "road_length_summary.csv", index=False)
     print(f"\nwrote {C.PRED_DIR / 'road_length_summary.csv'}")
+    try:                                   # keep this run for the website (Dataset/run_history/)
+        import run_history
+        run_history.sync()
+    except Exception as ex:
+        print(f"(run history not updated: {ex!r})")
 
 
 if __name__ == "__main__":

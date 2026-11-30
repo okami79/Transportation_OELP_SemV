@@ -197,6 +197,11 @@ def main():
         fig.tight_layout(); fig.savefig(C.QC_DIR / "05_recall_by_year.png", dpi=110); plt.close(fig)
         print(f"\nfigure: {C.QC_DIR / '05_recall_by_year.png'}")
     print(f"wrote {C.PRED_DIR / 'metrics.csv'}, metrics_summary.json and qc/05_*.png")
+    try:                                   # keep this run for the website (Dataset/run_history/)
+        import run_history
+        run_history.sync()
+    except Exception as ex:
+        print(f"(run history not updated: {ex!r})")
 
 
 if __name__ == "__main__":

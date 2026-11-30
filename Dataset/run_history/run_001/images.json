@@ -1,0 +1,522 @@
+{
+  "00_ahmedabad_2025_preview.png": {
+    "hash": "356cd8d076f31f966fe097d1b8fa9e363949deab",
+    "mtime": 1795990814.5692782,
+    "size": 341813
+  },
+  "00_bengaluru_2014_preview.png": {
+    "hash": "395aceb190644c90d9244d4dd68661e7ad5fd6da",
+    "mtime": 1795990815.177801,
+    "size": 756252
+  },
+  "00_bengaluru_2018_preview.png": {
+    "hash": "0b61d8d0f66cc0bbf5a9dddd8bf471711eb25abc",
+    "mtime": 1795990815.8704484,
+    "size": 765280
+  },
+  "00_bengaluru_2022_preview.png": {
+    "hash": "9a08f395c1c8c88e0dc2f2138d5c0011dfbcad48",
+    "mtime": 1795990816.5953443,
+    "size": 768646
+  },
+  "00_bengaluru_2025_preview.png": {
+    "hash": "bd0a51a34975c81f10e08252cc6730fb1c75dc74",
+    "mtime": 1795990817.1194568,
+    "size": 775181
+  },
+  "00_bhopal_2025_preview.png": {
+    "hash": "27deed4d1e482d0afe5d7bf3f427bf46c7c54f9d",
+    "mtime": 1795990818.6309977,
+    "size": 448136
+  },
+  "00_chandigarh_2025_preview.png": {
+    "hash": "5060e7eb1280c7e123b34701ef932106b993b5ac",
+    "mtime": 1795990818.856465,
+    "size": 657259
+  },
+  "00_chennai_2025_preview.png": {
+    "hash": "f74105c65de526de4e67410b419e203543052a60",
+    "mtime": 1795990819.2586758,
+    "size": 315820
+  },
+  "00_gurugram_2025_preview.png": {
+    "hash": "e2731a4c4218b9343d024d48f1ba104d9f098996",
+    "mtime": 1795990819.6287906,
+    "size": 572214
+  },
+  "00_guwahati_2025_preview.png": {
+    "hash": "633c701f426ae3a5bdf5e7d02df57da59af676a3",
+    "mtime": 1795990819.8434412,
+    "size": 244742
+  },
+  "00_hyderabad_2025_preview.png": {
+    "hash": "3755d6acaa7a4115e1aa5822efc4fcd78dbace12",
+    "mtime": 1795990820.4356086,
+    "size": 493014
+  },
+  "00_indore_2025_preview.png": {
+    "hash": "7f101a0f583690d74068bb72eb9908592e0b07eb",
+    "mtime": 1795990822.438128,
+    "size": 667808
+  },
+  "00_jaipur_2025_preview.png": {
+    "hash": "20d008cc094f0061a9775303f2ef469b929ac1cf",
+    "mtime": 1795990827.429948,
+    "size": 619138
+  },
+  "00_kamrupMetro_2025_preview.png": {
+    "hash": "401a0310233a756aade510477e9c68f64385cdee",
+    "mtime": 1795990828.0879703,
+    "size": 310363
+  },
+  "00_kanpur_2025_preview.png": {
+    "hash": "58a306e84b60e166d95d7469596d012b1cd89196",
+    "mtime": 1795990828.8182774,
+    "size": 577555
+  },
+  "00_kochi_2025_preview.png": {
+    "hash": "a6226f29a074124d4fa53dd289b2f682a9d9f854",
+    "mtime": 1795990830.085199,
+    "size": 545111
+  },
+  "00_kolkata_2025_preview.png": {
+    "hash": "f7ee2dd145871ca515a97a326d7b7946b74e54a0",
+    "mtime": 1795990830.3247473,
+    "size": 497397
+  },
+  "00_lucknow_2025_preview.png": {
+    "hash": "c5207dafa5f927b7d863d7414890359e897e2cd9",
+    "mtime": 1795990830.6569412,
+    "size": 602991
+  },
+  "00_Nagpur_2025_preview.png": {
+    "hash": "3abe1e8387d274b967b2f2e2f68be0d706899185",
+    "mtime": 1795990835.2799478,
+    "size": 565339
+  },
+  "00_naviMumbai_2025_preview.png": {
+    "hash": "37b6fa366530274e3007b81b33234ca16d39a93c",
+    "mtime": 1795990835.466491,
+    "size": 297939
+  },
+  "00_newDelhi_2025_preview.png": {
+    "hash": "33e209803af857926db212964f4993f5805f51fc",
+    "mtime": 1795990835.6661348,
+    "size": 374811
+  },
+  "00_pune_2025_preview.png": {
+    "hash": "dda1c5d1606ae2122fb14316c57da43fcd147c01",
+    "mtime": 1795990845.1424549,
+    "size": 521383
+  },
+  "00_srinagar_2025_preview.png": {
+    "hash": "2914d3bc147121227420441983aa942a615fba19",
+    "mtime": 1795990845.5063632,
+    "size": 237913
+  },
+  "00_surat_2025_preview.png": {
+    "hash": "9ac5f6e430c489bca74206a7f5fed42aea090536",
+    "mtime": 1795990848.3029175,
+    "size": 410214
+  },
+  "00_trivandrum_2025_preview.png": {
+    "hash": "d5525262912e8e2557d9e29b804ee34014dc9b49",
+    "mtime": 1795990848.6345208,
+    "size": 403352
+  },
+  "00_vizag_2025_preview.png": {
+    "hash": "c40aea4db97a55f814495e92af3c16bc544648ea",
+    "mtime": 1795990849.3282094,
+    "size": 392749
+  },
+  "01_ahmedabad_2025_labels.png": {
+    "hash": "6a11221bc65b4019adffd901117c8fdb4ff3d9c3",
+    "mtime": 1795991107.968257,
+    "size": 1557689
+  },
+  "01_bengaluru_2014_labels.png": {
+    "hash": "2399b85af8985b83e7f6a5342ff2d5feaeb982c1",
+    "mtime": 1795991110.4242456,
+    "size": 2141123
+  },
+  "01_bengaluru_2018_labels.png": {
+    "hash": "065afdc4de75263a8e89e28f996cfce674b4c5bc",
+    "mtime": 1795991114.3264418,
+    "size": 2258453
+  },
+  "01_bengaluru_2022_labels.png": {
+    "hash": "978537d756503960c94c378aa25b5dafd964b829",
+    "mtime": 1795991119.2385557,
+    "size": 2343451
+  },
+  "01_bengaluru_2025_labels.png": {
+    "hash": "48199a140c4029fcb64f254d1653f301a18a4cc3",
+    "mtime": 1795991120.4596007,
+    "size": 1667015
+  },
+  "01_bhopal_2025_labels.png": {
+    "hash": "45f0e2cf24a1665ed29f4c21197598c78bf11d4e",
+    "mtime": 1795991126.220678,
+    "size": 1622298
+  },
+  "01_chandigarh_2025_labels.png": {
+    "hash": "4f7ec24c351d9ed0f0ffda61df5da3eaf22d20a1",
+    "mtime": 1795991127.4147842,
+    "size": 2069247
+  },
+  "01_chennai_2025_labels.png": {
+    "hash": "a8dabc676ce3b9007532bdf9db3bd88409405f16",
+    "mtime": 1795991130.8934515,
+    "size": 1726716
+  },
+  "01_gurugram_2025_labels.png": {
+    "hash": "8c05e2511ee0e99e56ee19f2e86652a3ade64363",
+    "mtime": 1795991132.1267593,
+    "size": 1313960
+  },
+  "01_guwahati_2025_labels.png": {
+    "hash": "43d39779266d40721149fd8e8c13b866385af1a5",
+    "mtime": 1795991132.842883,
+    "size": 1083117
+  },
+  "01_hyderabad_2025_labels.png": {
+    "hash": "eca4b6cdc5d3d5505bd6e8241ff9123f558552bc",
+    "mtime": 1795991138.6199133,
+    "size": 2022118
+  },
+  "01_indore_2025_labels.png": {
+    "hash": "cc9a1efc0200a5eccf662f644aefbc58e48b1a88",
+    "mtime": 1795991146.0982177,
+    "size": 1998401
+  },
+  "01_jaipur_2025_labels.png": {
+    "hash": "dac0c0046145628415bd9360386382a1394643ad",
+    "mtime": 1795991161.4213078,
+    "size": 2139739
+  },
+  "01_kamrupMetro_2025_labels.png": {
+    "hash": "3e9d7055b238680d88186bea516e1f35181a38ce",
+    "mtime": 1795991164.3378892,
+    "size": 1582870
+  },
+  "01_kanpur_2025_labels.png": {
+    "hash": "aa48419c6083471bbc91f454d603bb0a52b710db",
+    "mtime": 1795991168.6256483,
+    "size": 1856526
+  },
+  "01_kochi_2025_labels.png": {
+    "hash": "e1e618e093f5069d78e2addb31def8877e6fa78c",
+    "mtime": 1795991174.826066,
+    "size": 1735990
+  },
+  "01_kolkata_2025_labels.png": {
+    "hash": "ffaaa8b141fa3ebfc863a1857ec21927060ff0a4",
+    "mtime": 1795991177.5741875,
+    "size": 1802888
+  },
+  "01_lucknow_2025_labels.png": {
+    "hash": "c933039adffef1c3bafcac817dd5ecd6f136d531",
+    "mtime": 1795991179.7630606,
+    "size": 2139653
+  },
+  "01_Nagpur_2025_labels.png": {
+    "hash": "f154fc424eb5e7ef63a4a305c68ea305ba7772cf",
+    "mtime": 1795991194.9112296,
+    "size": 1900646
+  },
+  "01_naviMumbai_2025_labels.png": {
+    "hash": "ba975a39f9e7dab563f4219affb4cca065ddf16e",
+    "mtime": 1795991195.8914304,
+    "size": 1066427
+  },
+  "01_newDelhi_2025_labels.png": {
+    "hash": "4fe81675bfab309a1d1ea145c54c51078d0bfc58",
+    "mtime": 1795991196.8566852,
+    "size": 1370034
+  },
+  "01_pune_2025_labels.png": {
+    "hash": "c7a6dbfdf8e8f2a4d92fa9e5dd91f99faa5dba49",
+    "mtime": 1795991225.758939,
+    "size": 1924260
+  },
+  "01_srinagar_2025_labels.png": {
+    "hash": "8bf320387ce1c5fe3b9c3047706ff336da587097",
+    "mtime": 1795991226.5353076,
+    "size": 795671
+  },
+  "01_surat_2025_labels.png": {
+    "hash": "1c23e4a5b9f939ec5b0a486d34baf94ad785db26",
+    "mtime": 1795991235.606601,
+    "size": 1715854
+  },
+  "01_trivandrum_2025_labels.png": {
+    "hash": "34c89290e3ee1dd56286ad34785033703f23e77b",
+    "mtime": 1795991238.0384853,
+    "size": 1886944
+  },
+  "01_vizag_2025_labels.png": {
+    "hash": "4f048272681f8b25da77eaebc63e58767bc22a16",
+    "mtime": 1795991241.1004834,
+    "size": 1341002
+  },
+  "03_split_map.png": {
+    "hash": "f8043f8e63f063a6a689a1891eb6ce73eec0088a",
+    "mtime": 1795991339.7691536,
+    "size": 7050641
+  },
+  "04_training_curves.png": {
+    "hash": "c06cc9d7730d8c3b4e624719f24078baf9008220",
+    "mtime": 1796013704.3002355,
+    "size": 61980
+  },
+  "05_ahmedabad_2025_full.png": {
+    "hash": "b298148e12a2f250863a6b95f32fe2af0050d7e9",
+    "mtime": 1796021128.578531,
+    "size": 800341
+  },
+  "05_ahmedabad_2025_zoom.png": {
+    "hash": "40ef656c6cd079029f42a3eb2d054a998b24c026",
+    "mtime": 1796021129.4069023,
+    "size": 3397925
+  },
+  "05_bengaluru_2014_full.png": {
+    "hash": "338aaf85643bbe07fb36ceec2e6c69d68a4bb0fe",
+    "mtime": 1796021134.031372,
+    "size": 1798662
+  },
+  "05_bengaluru_2014_zoom.png": {
+    "hash": "76f20a73dd67e51b96a3fb4162e61006b9b669c3",
+    "mtime": 1796021134.6939604,
+    "size": 3535081
+  },
+  "05_bengaluru_2018_full.png": {
+    "hash": "ce668ce2f89b1f3865e4aae74f2cc33dc0511d1d",
+    "mtime": 1796021139.76588,
+    "size": 1842394
+  },
+  "05_bengaluru_2018_zoom.png": {
+    "hash": "03a2686833d37f67ccef2cf89abd69f5a0bbf58c",
+    "mtime": 1796021140.4165428,
+    "size": 3602072
+  },
+  "05_bengaluru_2022_full.png": {
+    "hash": "bd29c5ada4b7133771d23550f415d11b062f50c1",
+    "mtime": 1796021145.9151258,
+    "size": 1870691
+  },
+  "05_bengaluru_2022_zoom.png": {
+    "hash": "3bb264e72ca93f454c3aaee6a85e7482edecd1f5",
+    "mtime": 1796021146.7252645,
+    "size": 3664022
+  },
+  "05_bengaluru_2025_full.png": {
+    "hash": "4c42673ba5a444a25746d5836800da94bf27eacd",
+    "mtime": 1796021152.3099117,
+    "size": 1732759
+  },
+  "05_bengaluru_2025_zoom.png": {
+    "hash": "2c39e3b8af3b2c17b371f52f5058e1d57b261de5",
+    "mtime": 1796021152.9345198,
+    "size": 3144352
+  },
+  "05_bhopal_2025_full.png": {
+    "hash": "89ffc3eb4b47642d2ae85ef19957118974beb049",
+    "mtime": 1796021173.7583685,
+    "size": 1018108
+  },
+  "05_bhopal_2025_zoom.png": {
+    "hash": "f2138f5ad77abf39b032bcd16ea694fc8c62cbba",
+    "mtime": 1796021174.4073546,
+    "size": 2777586
+  },
+  "05_chandigarh_2025_full.png": {
+    "hash": "ef4bc84ba1138065b7d730fb3e03dbe7caa64ba2",
+    "mtime": 1796021175.437178,
+    "size": 1707631
+  },
+  "05_chandigarh_2025_zoom.png": {
+    "hash": "58e4e4d537c75f3dee22d459cc099efc63641232",
+    "mtime": 1796021176.1997192,
+    "size": 2388638
+  },
+  "05_chennai_2025_full.png": {
+    "hash": "aebfaa110a1b81437eef04dea7cc5de86699582c",
+    "mtime": 1796021180.4078655,
+    "size": 997000
+  },
+  "05_chennai_2025_zoom.png": {
+    "hash": "eeead513a2bfc38c15fb900868c2a2e3effd5288",
+    "mtime": 1796021181.0491767,
+    "size": 3041169
+  },
+  "05_gurugram_2025_full.png": {
+    "hash": "88d81ecf891f8c931ac9640fb38408cb059d560e",
+    "mtime": 1796021184.4637098,
+    "size": 1207326
+  },
+  "05_gurugram_2025_zoom.png": {
+    "hash": "5c53f5a73603da2d1c447b6fc0364245de861360",
+    "mtime": 1796021185.1152425,
+    "size": 1975458
+  },
+  "05_guwahati_2025_full.png": {
+    "hash": "305262736ec50670f2532d76697d752003609998",
+    "mtime": 1796021186.4413185,
+    "size": 589147
+  },
+  "05_guwahati_2025_zoom.png": {
+    "hash": "de4bc009779691c1ba4eee0170f6348c196c278e",
+    "mtime": 1796021187.168142,
+    "size": 1363009
+  },
+  "05_hyderabad_2025_full.png": {
+    "hash": "14e4db8fc51b1d182bec24d3e873f95f64a0d5b8",
+    "mtime": 1796021193.4879663,
+    "size": 1239798
+  },
+  "05_hyderabad_2025_zoom.png": {
+    "hash": "8262b197ecd6a6d1c7b6d50fd1241b8f99bfe73c",
+    "mtime": 1796021194.1565764,
+    "size": 3651564
+  },
+  "05_indore_2025_full.png": {
+    "hash": "ce44cf192901eead31c5582453894de88f8dbb1f",
+    "mtime": 1796021229.6961381,
+    "size": 1376296
+  },
+  "05_indore_2025_zoom.png": {
+    "hash": "cf284697691136f0c7753c42b085fe3f8bec4c8c",
+    "mtime": 1796021230.3623698,
+    "size": 3334138
+  },
+  "05_jaipur_2025_full.png": {
+    "hash": "feec00fd65110d6ebc6293821294d8054556cf7b",
+    "mtime": 1796021311.7377837,
+    "size": 1341637
+  },
+  "05_jaipur_2025_zoom.png": {
+    "hash": "9d9958d4fe2a5f98d49d5851d737481e12b08046",
+    "mtime": 1796021312.626911,
+    "size": 3327849
+  },
+  "05_kamrupMetro_2025_full.png": {
+    "hash": "73841472c824d32d1bbedb956dbbf91cda43eb01",
+    "mtime": 1796021321.79221,
+    "size": 643147
+  },
+  "05_kamrupMetro_2025_zoom.png": {
+    "hash": "2b0370ebc303e67985ce3ae64eaca68595ffe304",
+    "mtime": 1796021322.4905689,
+    "size": 2969957
+  },
+  "05_kanpur_2025_full.png": {
+    "hash": "98be702c60723c55c6fcfdd3f39dea4091c34c0b",
+    "mtime": 1796021335.0591826,
+    "size": 1353455
+  },
+  "05_kanpur_2025_zoom.png": {
+    "hash": "a447d601908e0455a606e0bf36fcbe1145973073",
+    "mtime": 1796021335.750365,
+    "size": 3149511
+  },
+  "05_kochi_2025_full.png": {
+    "hash": "b597f9bff9e78148a702b3f102a71c03cbec4fb5",
+    "mtime": 1796021362.0329852,
+    "size": 1200662
+  },
+  "05_kochi_2025_zoom.png": {
+    "hash": "fe0e068a6d9f085166f84b1adb80b675e6ebd87e",
+    "mtime": 1796021362.8586771,
+    "size": 2879143
+  },
+  "05_kolkata_2025_full.png": {
+    "hash": "aed43301f6a11f0e12fe9ae9076fedc7fb67f15b",
+    "mtime": 1796021365.2736588,
+    "size": 1283194
+  },
+  "05_kolkata_2025_zoom.png": {
+    "hash": "07848bf52147fbb8101d3611d4bf82bfcfeb8e74",
+    "mtime": 1796021365.5994987,
+    "size": 1239328
+  },
+  "05_lucknow_2025_full.png": {
+    "hash": "8c2208d94f03a4a4931c78ae607d51f991943fc3",
+    "mtime": 1796021369.0141673,
+    "size": 1597902
+  },
+  "05_lucknow_2025_zoom.png": {
+    "hash": "25150e13ff5d8ee7b9440a801644f5a1cd593cc1",
+    "mtime": 1796021369.6640737,
+    "size": 3188717
+  },
+  "05_Nagpur_2025_full.png": {
+    "hash": "51a61aee1ff36cb991078024d7f9fca1da1bfd76",
+    "mtime": 1796021055.284363,
+    "size": 1177880
+  },
+  "05_Nagpur_2025_zoom.png": {
+    "hash": "de759e38d4c82d19866e9e2aca9c980856c1818c",
+    "mtime": 1796021055.9929862,
+    "size": 3106607
+  },
+  "05_newDelhi_2025_full.png": {
+    "hash": "b450c3f2f065f480969588b4fe58a6a438fa555a",
+    "mtime": 1796021371.7764971,
+    "size": 951853
+  },
+  "05_newDelhi_2025_zoom.png": {
+    "hash": "e20a81c4198de74f9c00cf7bc550a943b1893b4e",
+    "mtime": 1796021372.0822146,
+    "size": 950858
+  },
+  "05_pune_2025_full.png": {
+    "hash": "7bb93a0eebb9df9217cf88a57672abcb0718ebb7",
+    "mtime": 1796021552.0655794,
+    "size": 1185079
+  },
+  "05_pune_2025_zoom.png": {
+    "hash": "3f871d874eea697282348c86a61f585a21792dd9",
+    "mtime": 1796021552.956923,
+    "size": 3163029
+  },
+  "05_recall_by_year.png": {
+    "hash": "8a473c719d3c2f8c52ced95e8dafd9bea64f0643",
+    "mtime": 1796021632.5707493,
+    "size": 38007
+  },
+  "05_surat_2025_full.png": {
+    "hash": "e7998910717c3849c217c8aba3bd9336a2397bcd",
+    "mtime": 1796021610.2108326,
+    "size": 910933
+  },
+  "05_surat_2025_zoom.png": {
+    "hash": "23c174aa26f27591bedb01ffc8fbe6db6c63418e",
+    "mtime": 1796021610.8725765,
+    "size": 3324516
+  },
+  "05_trivandrum_2025_full.png": {
+    "hash": "abb63d60e4053bf7642319db77b0a46a5dd62af7",
+    "mtime": 1796021615.6455362,
+    "size": 1266465
+  },
+  "05_trivandrum_2025_zoom.png": {
+    "hash": "c5b6d50f2f62616b6ebe7de7c299365c0f8d6f62",
+    "mtime": 1796021616.3078558,
+    "size": 3299668
+  },
+  "05_vizag_2025_full.png": {
+    "hash": "583d287f276f6bd4ef9bf73792db6700af85ed24",
+    "mtime": 1796021631.7242367,
+    "size": 1015459
+  },
+  "05_vizag_2025_zoom.png": {
+    "hash": "fb010124f492176d45713746745ce2bbe1b7c264",
+    "mtime": 1796021632.4045167,
+    "size": 2655190
+  },
+  "06_bengaluru_timeline.png": {
+    "hash": "7770d0955b9f405de36c387398193bbedda6571a",
+    "mtime": 1796022492.7110956,
+    "size": 4288026
+  }
+}

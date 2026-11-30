@@ -2,11 +2,12 @@
 09_serve_site.py - show the results website and keep it up to date while you work.
 
 Leave this running in its own VS Code terminal. It:
-  1. builds the site once (08_build_site.py),
+  1. saves finished results as a run (run_history.py) and builds the site (08_build_site.py),
   2. serves it at http://localhost:8000 and opens your browser,
-  3. watches qc/, models/, predictions/, splits/ and runs/ - whenever a pipeline
-     script (00-07) writes new results there, it waits until the files stop
-     changing, rebuilds the site, and the open browser tab reloads by itself.
+  3. watches qc/, models/, predictions/, splits/, runs/ and run_history/ - whenever a
+     pipeline script (00-07) or 10_runs.py writes there, it waits until the files stop
+     changing, saves the run if it is finished, rebuilds every page, and the open
+     browser tab reloads by itself. Older runs stay available in the switcher.
 
 Usage:
     python scripts/09_serve_site.py              (port 8000)
@@ -32,7 +33,7 @@ spec = importlib.util.spec_from_file_location("build_site", Path(__file__).with_
 site = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(site)
 
-WATCH = [C.QC_DIR, C.MODELS_DIR, C.PRED_DIR, C.SPLITS_DIR, site.RUNS_DIR]
+WATCH = [C.QC_DIR, C.MODELS_DIR, C.PRED_DIR, C.SPLITS_DIR, site.RUNS_DIR, site.H.HIST_DIR]
 QUIET_SECONDS = 4          # rebuild only after outputs stop changing for this long
 POLL_SECONDS = 2
 

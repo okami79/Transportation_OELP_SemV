@@ -1,27 +1,34 @@
 """
-08_build_site.py - turn the pipeline's outputs into a results website.
+08_build_site.py - turn the pipeline's outputs into a results website, one page per saved run.
 
-It only READS what the other scripts already wrote:
+It only READS what the other scripts wrote:
     qc/00_inventory.csv, derived/<city>/<year>/meta.json        (00, 01)
     splits/manifest.csv                                         (03)
     models/train_summary.json, models/train_log.csv             (04)
     predictions/metrics.csv, predictions/metrics_summary.json   (05)
     predictions/growth_summary.csv, road_age_summary.csv        (06)
     predictions/road_length_summary.csv                         (07)
-    runs/<name>/...  (saved earlier runs, for the experiments table)
-    qc/*.png         (all figures)
+    qc/*.png                                                    (all figures)
+    run_history/run_NNN/   saved runs (made by run_history.py, which this script calls first)
+    runs/<name>/           older hand-saved runs, listed in the "All runs" table
 Anything missing is shown as "not run yet", so it works after any step.
 
-The findings at the top are computed from those numbers with fixed rules
-(the rule is printed next to each verdict), so they change when results change.
+Every finished run (a trained model + its evaluation) is kept in run_history/ and gets its own
+page; a switcher at the top of the site moves between them. New runs are added, old ones are
+never overwritten. Use 10_runs.py to name, annotate or delete runs.
+
+The findings are computed from the numbers with fixed rules (printed next to each verdict).
 
 Output:
-    site/index.html  (+ site/img/, site/version.json)   -> open in a browser, or use 09_serve_site.py
-    site/report_standalone.html  with --standalone        -> one file with images inside, to email or upload
+    site/index.html          newest run (or the work in progress, if there is newer unsaved work)
+    site/run-1.html, run-2.html, ...   one page per saved run
+    site/now.html            work in progress (only while there is unsaved work)
+    site/report_standalone.html  with --standalone: one file with images inside, to email or upload
 
 Usage:
     python scripts/08_build_site.py
-    python scripts/08_build_site.py --standalone
+    python scripts/08_build_site.py --standalone            (newest run)
+    python scripts/08_build_site.py --standalone --run 1    (a chosen run)
 """
 from __future__ import annotations
 
@@ -39,6 +46,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import config as C
+import run_history as H
 
 # ----------------------------------------------------------------------------
 # Text you may want to edit
@@ -80,15 +88,15 @@ def num(v):
         return v
 
 
-def read_csv(path: Path) -> list[dict]:
-    if not path.exists():
+def read_csv(path) -> list[dict]:
+    if not path or not path.exists():
         return []
     with open(path, newline="", encoding="utf-8") as f:
         return [{k: num(v) for k, v in row.items()} for row in csv.DictReader(f)]
 
 
-def read_json(path: Path):
-    if not path.exists():
+def read_json(path):
+    if not path or not path.exists():
         return None
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -96,8 +104,8 @@ def read_json(path: Path):
         return None
 
 
-def mtime(path: Path) -> str | None:
-    if not path.exists():
+def mtime(path) -> str | None:
+    if not path or not path.exists():
         return None
     return dt.datetime.fromtimestamp(path.stat().st_mtime).strftime("%d %b %Y, %H:%M")
 
@@ -112,40 +120,47 @@ def yr(v) -> str:
     return str(int(v)) if isinstance(v, (int, float)) else str(v)
 
 
-def load_all() -> dict:
+def load_all(view: dict) -> dict:
+    """view: files / images / meta / counts of one saved run or of the work on disk (see run_history)."""
+    F = view["files"]
     D = {}
-    D["inventory"] = read_csv(C.QC_DIR / "00_inventory.csv")
+    D["inventory"] = read_csv(F.get(H.F_INV))
     D["meta"] = {}
-    if DERIVED.exists():
-        for m in DERIVED.glob("*/*/meta.json"):
-            j = read_json(m)
-            if j:
-                D["meta"][(m.parent.parent.name, int(m.parent.name))] = j
-    D["manifest"] = read_csv(C.SPLITS_DIR / "manifest.csv")
-    D["train"] = read_json(C.MODELS_DIR / "train_summary.json")
-    D["log"] = read_csv(C.MODELS_DIR / "train_log.csv")
-    D["metrics"] = read_csv(C.PRED_DIR / "metrics.csv")
-    D["summary"] = read_json(C.PRED_DIR / "metrics_summary.json")
-    D["growth"] = read_csv(C.PRED_DIR / "growth_summary.csv")
-    D["age"] = read_csv(C.PRED_DIR / "road_age_summary.csv")
-    D["length"] = read_csv(C.PRED_DIR / "road_length_summary.csv")
+    for k, j in (view.get("meta") or {}).items():
+        c, _, y = k.rpartition("/")
+        if y.isdigit():
+            D["meta"][(c, int(y))] = j
+    D["counts"] = view.get("counts") or {}
+    D["train"] = read_json(F.get(H.F_TRAIN))
+    D["log"] = read_csv(F.get(H.F_LOG))
+    D["metrics"] = read_csv(F.get(H.F_METRICS))
+    D["summary"] = read_json(F.get(H.F_SUMMARY))
+    D["growth"] = read_csv(F.get(H.F_GROWTH))
+    D["age"] = read_csv(F.get(H.F_AGE))
+    D["length"] = read_csv(F.get(H.F_LENGTH))
+    D["images"] = view.get("images") or {}
     D["stamps"] = {
-        "Inspection (00)": mtime(C.QC_DIR / "00_inventory.csv"),
-        "Training (04)": mtime(C.MODELS_DIR / "train_summary.json"),
-        "Evaluation (05)": mtime(C.PRED_DIR / "metrics_summary.json"),
-        "Growth maps (06)": mtime(C.PRED_DIR / "growth_summary.csv"),
-        "Road lines (07)": mtime(C.PRED_DIR / "road_length_summary.csv"),
+        "Inspection (00)": mtime(F.get(H.F_INV)),
+        "Training (04)": mtime(F.get(H.F_TRAIN)),
+        "Evaluation (05)": mtime(F.get(H.F_SUMMARY)),
+        "Growth maps (06)": mtime(F.get(H.F_GROWTH)),
+        "Road lines (07)": mtime(F.get(H.F_LENGTH)),
     }
-    D["runs"] = []
+    return D
+
+
+def load_legacy() -> list[dict]:
+    """Hand-saved runs in Dataset/runs/<name>/ (before run_history existed)."""
+    out = []
     if RUNS_DIR.exists():
         for r in sorted(p for p in RUNS_DIR.iterdir() if p.is_dir()):
-            D["runs"].append(dict(
+            out.append(dict(
                 name=r.name,
                 train=read_json(r / "models" / "train_summary.json"),
                 summary=read_json(r / "predictions" / "metrics_summary.json"),
                 note=(r / "note.txt").read_text(encoding="utf-8").strip() if (r / "note.txt").exists() else "",
             ))
-    return D
+    return out
 
 # ----------------------------------------------------------------------------
 # Findings (computed, with the rule shown on the page)
@@ -179,10 +194,14 @@ def find_space(D) -> dict:
     status = "partly"
     if tb:
         gap = tc["relaxed_f1"] - tb["relaxed_f1"]
-        if gap >= -0.05:
+        if gap >= 0:
             parts.append(f"That is at least as good as on held-out areas of the training cities (relaxed F1 "
                          f"{f3(tc['relaxed_f1'])} vs {f3(tb['relaxed_f1'])}), so the model is not just "
                          f"memorising its training cities.")
+        elif gap >= -0.05:
+            parts.append(f"That is close to held-out areas of the training cities, {abs(gap):.3f} lower (relaxed F1 "
+                         f"{f3(tc['relaxed_f1'])} vs {f3(tb['relaxed_f1'])}), so most of what the model learned "
+                         f"carries over to a new city.")
         else:
             parts.append(f"That is below held-out areas of the training cities (relaxed F1 "
                          f"{f3(tc['relaxed_f1'])} vs {f3(tb['relaxed_f1'])}).")
@@ -424,40 +443,264 @@ class Images:
             shutil.copy2(path, dst)
         return f"img/{path.name}?v={int(path.stat().st_mtime)}"
 
-    # def figure(self, path: Path, caption: str, wide=False, lazy=False) -> str:
-    #     s = self.src(path)
-    #     if not s:
-    #         return f'<p class="empty">{e(path.name)} not created yet.</p>'
-    #     return (f'<figure class="{"wide" if wide else ""}"><button class="zoom" type="button" aria-label="Enlarge: {e(caption)}">'
-    #             f'<img src="{s}" alt="{e(caption)}"{' loading="lazy"' if lazy else ''}></button><figcaption>{e(caption)}</figcaption></figure>')
-    def figure(self, path: Path, caption: str, wide=False, lazy=False) -> str:
-        s = self.src(path)
+    def figure(self, images: dict, name: str, caption: str, wide=False, lazy=False) -> str:
+        path = images.get(name)
+        s = self.src(path) if path else None
         if not s:
-            return f'<p class="empty">{e(path.name)} not created yet.</p>'
+            return f'<p class="empty">{e(name)} not created yet.</p>'
+        lazy_attr = ' loading="lazy"' if lazy else ""
+        return (f'<figure class="{"wide" if wide else ""}"><button class="zoom" type="button" aria-label="Enlarge: {e(caption)}">'
+                f'<img src="{s}" alt="{e(caption)}"{lazy_attr}></button><figcaption>{e(caption)}</figcaption></figure>')
 
-        loading_attr = ' loading="lazy"' if lazy else ''
 
-        return (
-            f'<figure class="{"wide" if wide else ""}">'
-            f'<button class="zoom" type="button" aria-label="Enlarge: {e(caption)}">'
-            f'<img src="{s}" alt="{e(caption)}"{loading_attr}>'
-            f'</button><figcaption>{e(caption)}</figcaption></figure>'
-        )
+# ----------------------------------------------------------------------------
+# Diagrams (inline SVG / HTML, coloured by the same CSS variables as the charts)
+# ----------------------------------------------------------------------------
+
+def diagram_records() -> str:
+    """What exists for the past: images since 1984, OSM since 2004."""
+    x0, x1, y0, y1 = 190, 700, 1980, 2026
+    X = lambda y: x0 + (y - y0) * (x1 - x0) / (y1 - y0)
+    o = ['<svg viewBox="0 0 720 200" class="chart dg" role="img" aria-label="Timeline: Landsat 30 m images from 1984, '
+         'free from 2008; OpenStreetMap from 2004; years used in this project 2014, 2018, 2022, 2025">']
+    for t in (1985, 1995, 2005, 2015, 2025):
+        o.append(f'<line class="grid" x1="{X(t):.1f}" x2="{X(t):.1f}" y1="14" y2="166"/>'
+                 f'<text class="tick" x="{X(t):.1f}" y="186" text-anchor="middle">{t}</text>')
+    # Landsat
+    o.append(f'<text class="dlabel" x="0" y="44">Landsat images, 30 m</text>'
+             f'<rect class="fill-s1" x="{X(1984):.1f}" y="30" width="{X(2026) - X(1984):.1f}" height="18" rx="4"/>'
+             f'<text class="tick" x="{X(1984):.1f}" y="22">1984</text>'
+             f'<line class="marker" x1="{X(2008):.1f}" x2="{X(2008):.1f}" y1="26" y2="52"/>'
+             f'<text class="tick strong" x="{X(2008) + 6:.1f}" y="22">archive free from 2008</text>')
+    # OSM
+    o.append(f'<defs><linearGradient id="osmfade" x1="0" x2="1"><stop offset="0" stop-color="var(--s2)" stop-opacity=".15"/>'
+             f'<stop offset="1" stop-color="var(--s2)" stop-opacity="1"/></linearGradient></defs>'
+             f'<text class="dlabel" x="0" y="96">OpenStreetMap</text>'
+             f'<rect x="{X(2004):.1f}" y="82" width="{X(2026) - X(2004):.1f}" height="18" rx="4" fill="url(#osmfade)"/>'
+             f'<text class="tick" x="{X(2004):.1f}" y="74">2004</text>'
+             f'<text class="tick" x="{X(2004) - 8:.1f}" y="96" text-anchor="end">detail grows as volunteers map</text>')
+    # our years
+    o.append('<text class="dlabel" x="0" y="146">Years used here</text>')
+    for t in (2014, 2018, 2022, 2025):
+        o.append(f'<circle class="dot s1" cx="{X(t):.1f}" cy="141" r="6"/>'
+                 f'<text class="tick" x="{X(t):.1f}" y="{126 if t != 2025 else 162}" text-anchor="middle">{t}</text>')
+    o.append('</svg>')
+    return "".join(o)
+
+
+def diagram_osm_model() -> str:
+    """Nodes, a way with tags, a closed way."""
+    way = [(40, 200), (120, 160), (210, 150), (300, 96), (360, 60)]
+    o = ['<svg viewBox="0 0 680 250" class="chart dg" role="img" aria-label="A road is a way: an ordered list of nodes '
+         'with tags. A building is a closed way.">']
+    d = " ".join(f"{'M' if i == 0 else 'L'}{x},{y}" for i, (x, y) in enumerate(way))
+    o.append(f'<path class="road" d="{d}"/>')
+    for i, (x, y) in enumerate(way):
+        o.append(f'<circle class="node" cx="{x}" cy="{y}" r="6"/>'
+                 f'<text class="tick" x="{x + (10 if i != 4 else -10)}" y="{y + 20}" text-anchor="{"start" if i != 4 else "end"}">n{i + 1}</text>')
+    o.append('<path class="callout" d="M120,160 L120,224"/><text class="tick strong" x="126" y="238">node: id, latitude, longitude</text>')
+    o.append('<rect class="tagbox" x="390" y="22" width="250" height="96" rx="6"/>'
+             '<text class="dlabel" x="404" y="46">way 1001 = [n1, n2, n3, n4, n5]</text>'
+             '<text class="mono" x="404" y="70">highway = primary</text>'
+             '<text class="mono" x="404" y="90">lanes = 4</text>'
+             '<text class="mono" x="404" y="110">oneway = no</text>'
+             '<path class="callout" d="M360,60 L390,60"/>')
+    sq = [(450, 160), (560, 160), (560, 226), (450, 226)]
+    d = " ".join(f"{'M' if i == 0 else 'L'}{x},{y}" for i, (x, y) in enumerate(sq)) + " Z"
+    o.append(f'<path class="area" d="{d}"/>')
+    for x, y in sq:
+        o.append(f'<circle class="node" cx="{x}" cy="{y}" r="5"/>')
+    o.append('<text class="tick" x="505" y="198" text-anchor="middle">building = yes</text>'
+             '<text class="tick strong" x="580" y="196">closed way</text><text class="tick strong" x="580" y="212">= an area</text>')
+    o.append('</svg>')
+    return "".join(o)
+
+
+def diagram_history() -> str:
+    """One road's versions, and what two dated snapshots see."""
+    x0, x1, y0, y1 = 120, 690, 2010, 2025
+    X = lambda y: x0 + (y - y0) * (x1 - x0) / (y1 - y0)
+    o = ['<svg viewBox="0 0 700 214" class="chart dg" role="img" aria-label="Example: a road mapped as a track in 2011, '
+         're-tagged secondary in 2016 and extended in 2020. A 2014 snapshot sees a track, a 2018 snapshot sees a secondary road.">']
+    for t in range(2010, 2026, 5):
+        o.append(f'<text class="tick" x="{X(t):.1f}" y="206" text-anchor="middle">{t}</text>')
+    o.append(f'<line class="grid" x1="{x0}" x2="{x1}" y1="188" y2="188"/>')
+    bars = [(2011, 2016, "v1  highway = track", "s0", 46), (2016, 2020, "v2  highway = secondary", "s1", 92),
+            (2020, 2025, "v3  secondary, extended", "s1", 138)]
+    o.append('<text class="dlabel" x="0" y="20">One road in OSM (example)</text>')
+    for a, b, lab, cls, y in bars:
+        o.append(f'<rect class="fill-{cls}" x="{X(a):.1f}" y="{y}" width="{X(b) - X(a) - 2:.1f}" height="20" rx="4"/>'
+                 f'<text class="tick strong" x="{X(a):.1f}" y="{y - 6}">{e(lab)}</text>')
+    for t, txt in ((2014, "2014 snapshot: a track (minor, ignored)"), (2018, "2018 snapshot: a secondary road (target)")):
+        o.append(f'<line class="marker" x1="{X(t):.1f}" x2="{X(t):.1f}" y1="30" y2="188"/>'
+                 f'<circle class="dot s2" cx="{X(t):.1f}" cy="188" r="5"/>')
+    o.append(f'<text class="tick" x="{X(2014) - 6:.1f}" y="176" text-anchor="end">2014 sees a track</text>'
+             f'<text class="tick" x="{X(2018) + 6:.1f}" y="176">2018 sees a secondary road</text>')
+    o.append('</svg>')
+    return "".join(o)
+
+
+def diagram_network() -> str:
+    """Ways that share a node form a junction; a flyover does not. Split at junctions -> graph."""
+    o = ['<svg viewBox="0 0 720 270" class="chart dg" role="img" aria-label="Left: three mapped ways; two share a node '
+         '(a junction), a flyover crosses without a shared node. Right: the network graph with vertices at junctions and '
+         'ends and edges between them.">']
+    o.append('<text class="dlabel" x="0" y="16">What is mapped</text><text class="dlabel" x="400" y="16">The network built from it</text>')
+    # left: way A (horizontal), way B (vertical, shares node J), way C flyover (no shared node)
+    o.append('<path class="road" d="M20,140 L95,140 L170,140 L320,140"/>'
+             '<path class="road" d="M95,36 L95,90 L95,140 L95,250"/>'
+             '<path class="road bridge-casing" d="M200,36 L290,250"/><path class="road" d="M200,36 L290,250"/>')
+    for x, y in ((20, 140), (170, 140), (320, 140), (95, 36), (95, 90), (95, 250), (200, 36), (290, 250)):
+        o.append(f'<circle class="node" cx="{x}" cy="{y}" r="5"/>')
+    o.append('<circle class="node junction" cx="95" cy="140" r="8"/>'
+             '<text class="tick strong" x="104" y="166">shared node = junction</text>'
+             '<text class="tick" x="24" y="160">way A</text><text class="tick" x="102" y="244">way B</text>'
+             '<text class="tick" x="270" y="226" text-anchor="end">way C</text>'
+             '<text class="tick strong" x="226" y="52">flyover: crosses way A,</text>'
+             '<text class="tick strong" x="232" y="68">no shared node</text>')
+    o.append('<path class="arrow" d="M338,140 L384,140"/><path class="arrowhead" d="M384,140 l-9,-5 v10 z"/>')
+    # right: graph
+    V = {"a": (420, 140), "J": (495, 140), "b": (700, 140), "n": (495, 36), "s": (495, 250), "c1": (600, 36), "c2": (690, 250)}
+    E = [("a", "J"), ("J", "b"), ("n", "J"), ("J", "s")]
+    for u, v in E:
+        (x1_, y1_), (x2_, y2_) = V[u], V[v]
+        o.append(f'<line class="edge" x1="{x1_}" y1="{y1_}" x2="{x2_}" y2="{y2_}"/>')
+    o.append(f'<line class="edge bridge-casing" x1="600" y1="36" x2="690" y2="250"/><line class="edge" x1="600" y1="36" x2="690" y2="250"/>')
+    for k, (x, y) in V.items():
+        o.append(f'<circle class="vertex{" junction" if k == "J" else ""}" cx="{x}" cy="{y}" r="{8 if k == "J" else 6}"/>')
+    o.append('<text class="tick strong" x="505" y="130">vertex</text>'
+             '<text class="tick" x="505" y="162">edge = a link:</text>'
+             '<text class="tick" x="505" y="178">length, one-way or not</text>'
+             '<text class="tick" x="505" y="240">dead ends are vertices too</text>')
+    o.append('</svg>')
+    return "".join(o)
+
+
+def diagram_pixels(buffer_m: float) -> str:
+    """A target road burned 2 x buffer wide on 30 m pixels, and a minor street burned on its centre-line only."""
+    cell, nx, ny = 30, 12, 6
+    ax, ay, bx, by = 0, 160, 360, 30        # target road centre-line (metres = SVG units)
+    mx = 8 * cell + 15                      # minor street: vertical line through column 8
+
+    def dist(px, py):
+        vx, vy = bx - ax, by - ay
+        t = max(0, min(1, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy)))
+        return math.hypot(px - (ax + t * vx), py - (ay + t * vy))
+
+    o = [f'<svg viewBox="-4 -4 {nx * cell + 250} {ny * cell + 30}" class="chart dg" role="img" aria-label="Label grid: '
+         f'pixels within {buffer_m:g} m of a major road are road, pixels on a minor street are ignored, the rest background.">']
+    for i in range(nx):
+        for j in range(ny):
+            cx, cy = i * cell + cell / 2, j * cell + cell / 2
+            cls = "px-bg"
+            if dist(cx, cy) <= buffer_m:
+                cls = "px-road"
+            elif i == 8:
+                cls = "px-ign"
+            o.append(f'<rect class="{cls}" x="{i * cell}" y="{j * cell}" width="{cell}" height="{cell}"/>')
+    o.append(f'<line class="cl" x1="{ax}" y1="{ay}" x2="{bx}" y2="{by}"/><line class="cl thin" x1="{mx}" y1="0" x2="{mx}" y2="{ny * cell}"/>')
+    lx = nx * cell + 20
+    o.append(f'<rect class="px-road" x="{lx}" y="10" width="18" height="18"/><text class="tick" x="{lx + 26}" y="24">1 road ({2 * buffer_m:g} m band)</text>'
+             f'<rect class="px-ign" x="{lx}" y="44" width="18" height="18"/><text class="tick" x="{lx + 26}" y="58">2 ignored (minor street)</text>'
+             f'<rect class="px-bg" x="{lx}" y="78" width="18" height="18"/><text class="tick" x="{lx + 26}" y="92">0 background</text>'
+             f'<text class="tick" x="{lx}" y="126">255 = outside the city</text>'
+             f'<text class="tick" x="{lx}" y="142">boundary (not shown)</text>'
+             f'<text class="tick" x="0" y="{ny * cell + 20}">one square = one 30 m pixel; lines = OSM centre-lines</text>')
+    o.append('</svg>')
+    return "".join(o)
+
+
+def flow(steps) -> str:
+    """Ordered boxes with arrows; steps = [(title, text)]."""
+    return '<ol class="flow">' + "".join(f"<li><strong>{e(a)}</strong><span>{e(b)}</span></li>" for a, b in steps) + "</ol>"
+
+
+def hierarchy(target_level: str) -> str:
+    arterial = ["motorway", "trunk", "primary", "secondary"]
+    tert = ["tertiary"]
+    minor = ["unclassified", "residential", "living_street", "service", "road", "track"]
+    target = arterial + (tert if target_level == "tertiary" else [])
+    ignored = ([] if target_level == "tertiary" else tert) + minor
+    chips = lambda xs, cls: "".join(f'<li class="{cls}"><code>highway={e(x)}</code></li>' for x in xs)
+    return ('<div class="ladder"><div><h4>Target: learned and scored as road</h4><ul class="hw">' + chips(target, "t") +
+            '</ul><p class="note">with their <code>_link</code> ramps, e.g. <code>motorway_link</code></p></div>'
+            '<div><h4>Ignored: neither road nor background</h4><ul class="hw">' + chips(ignored, "i") +
+            '</ul><p class="note">mostly narrower than one 30 m pixel</p></div></div>')
+
 
 # ----------------------------------------------------------------------------
 # Page
 # ----------------------------------------------------------------------------
 
-def build(standalone: bool = False) -> Path:
-    D = load_all()
-    SITE_DIR.mkdir(parents=True, exist_ok=True)
-    IMG = Images(standalone)
+def describe(T: dict, S: dict) -> str:
+    """One line on what a run was: training cities, road classes, unseen city."""
+    if not T:
+        return ""
+    bits = [f"{len(T.get('train_cities', []))} training cities",
+            f"roads motorway to {T.get('target_level', 'tertiary')}"]
+    if S and S.get("test_cities"):
+        bits.append("unseen city " + ", ".join(pretty(c) for c in S["test_cities"]))
+    if T.get("best_epoch") is not None:
+        bits.append(f"epoch {T['best_epoch']} kept")
+    return ", ".join(bits)
+
+
+def when(iso: str) -> str:
+    try:
+        return dt.datetime.fromisoformat(iso).strftime("%d %b %Y, %H:%M")
+    except (TypeError, ValueError):
+        return str(iso)
+
+
+def build_page(view: dict, ctx: dict, IMG) -> str:
+    D = load_all(view)
+    standalone = ctx["standalone"]
     space, time_, growth = find_space(D), find_time(D), find_growth(D)
     tcs = test_cities(D)
     T = D["train"] or {}
+    S = D["summary"] or {}
+    imgs = D["images"]
     now = dt.datetime.now().strftime("%d %b %Y, %H:%M")
+    run = view.get("run")
 
-    # ---------- hero ----------
+    # ---------- which run this page shows ----------
+    if run:
+        hist = ctx["history"]
+        idx = next(i for i, h in enumerate(hist) if h["run"]["number"] == run["number"])
+        lines = [f'<strong>{e(run["label"])}</strong>, saved {e(when(run["created"]))}'
+                 + (f' (completed {e(when(run["updated"]))})' if run["updated"][:16] != run["created"][:16] else "") + "."]
+        desc = describe(T, S)
+        if desc:
+            lines.append(e(desc[0].upper() + desc[1:]) + ".")
+        same = next((h for h in hist[:idx] if h["run"].get("model_key") == run.get("model_key")), None)
+        if same:
+            lines.append(f'Same trained model as {e(same["run"]["label"])}, evaluated again.')
+        if run.get("note"):
+            lines.append(e(run["note"]))
+        prev = hist[idx - 1] if idx > 0 else None
+        if prev and (prev["summary"] or {}).get("test_city") and S.get("test_city"):
+            a, b = prev["summary"]["test_city"], S["test_city"]
+            diff = f'{b["relaxed_f1"] - a["relaxed_f1"]:+.3f}'
+            cmp_ = (f'Compared with {e(prev["run"]["label"])}: unseen-city relaxed F1 {f3(a["relaxed_f1"])} → '
+                    f'{f3(b["relaxed_f1"])} ({diff}), recall {f3(a["recall"])} → {f3(b["recall"])}.')
+            if sorted(prev["summary"].get("test_cities", [])) != sorted(S.get("test_cities", [])):
+                cmp_ += " The unseen city is different, so this is not a like-for-like comparison."
+            lines.append(cmp_)
+        banner = '<div class="banner">' + " ".join(lines) + "</div>"
+    else:
+        nxt = (max((h["run"]["number"] for h in ctx["history"]), default=0) + 1)
+        if view.get("training"):
+            msg = (f"Training is running: {len(D['log'])} epochs logged so far. The curves below update as it goes. "
+                   f"When 05_eval.py has scored the new model, these results are saved as Run {nxt}.")
+        elif view.get("complete"):
+            msg = "These results are on disk but not saved as a run (the run was deleted). Use 10_runs.py save --force to keep them."
+        elif T and not S:
+            msg = f"A new model is trained but not evaluated yet. After 05_eval.py these results are saved as Run {nxt}."
+        else:
+            msg = f"Work in progress: what is on disk now. It is saved as Run {nxt} once a model is trained and evaluated."
+        banner = f'<div class="banner live-b"><strong>Not saved yet.</strong> {e(msg)}</div>'
+
+    # ---------- verdicts ----------
     questions = [
         ("space", "Does it work on a city it has never seen?", space, RULE_SPACE),
         ("time", "Does it still find roads in images from 10 years ago?", time_, RULE_TIME),
@@ -471,10 +714,7 @@ def build(standalone: bool = False) -> Path:
     stamps = "".join(f"<li><span>{e(k)}</span><span>{e(v or 'not run yet')}</span></li>" for k, v in D["stamps"].items())
 
     # ---------- data ----------
-    counts = {}
-    for r in D["manifest"]:
-        counts.setdefault(r["city"], {}).setdefault(r["split"], 0)
-        counts[r["city"]][r["split"]] += 1
+    counts = D["counts"]
     data_rows = []
     for r in D["inventory"]:
         city, year = r["city"], int(r["year"])
@@ -486,18 +726,20 @@ def build(standalone: bool = False) -> Path:
         if r.get("role") == "past":
             role = "past year (predicted only)"
         lab = str(r.get("labels") or "")
-        data_rows.append([e(pretty(city)), yr(year), f'{r["pixel_m"]:.1f}' if isinstance(r["pixel_m"], float) else "–",
-                          f'{r["valid_pct"]:.0f}%' if isinstance(r["valid_pct"], float) else "–",
+        data_rows.append([e(pretty(city)), yr(year), f'{r["pixel_m"]:.1f}' if isinstance(r.get("pixel_m"), float) else "–",
+                          f'{r["valid_pct"]:.0f}%' if isinstance(r.get("valid_pct"), float) else "–",
                           f'{m["road_pct"]:.1f}%' if "road_pct" in m else "–",
                           f'{m["ignored_pct"]:.1f}%' if "ignored_pct" in m else "–",
                           e(lab.split(":", 1)[-1].strip()), e(role)])
     n_cities = len({r["city"] for r in D["inventory"]})
+    buffer_m = float(T.get("buffer_m") or C.ROAD_BUFFER_M)
+    target_level = T.get("target_level") or C.TARGET_LEVEL
 
     # ---------- training ----------
     log = D["log"]
     if log:
         ep = [yr(r["epoch"]) for r in log]
-        best = yr(T.get("best_epoch")) if T else None
+        best = yr(T.get("best_epoch")) if T.get("best_epoch") is not None else None
         loss_chart = line_chart(ep, [dict(name="Validation", values=[r["val_loss"] for r in log], cls="s1"),
                                      dict(name="Training", values=[r["train_loss"] for r in log], cls="s0", dashed=True)],
                                 fmt="{:.2f}", y_title="Loss", marker_x=best, marker_label="kept", W=440, R=86)
@@ -515,10 +757,9 @@ def build(standalone: bool = False) -> Path:
                        f'<div><dt>Threshold</dt><dd>{T.get("best_threshold")}</dd></div></dl>')
 
     # ---------- unseen city ----------
-    s = D["summary"] or {}
     split_rows = []
     for key, name in (("test_city", "Unseen city"), ("test_block", "Held-out blocks"), ("val", "Validation blocks"), ("train", "Training blocks")):
-        v = s.get(key)
+        v = S.get(key)
         if v:
             split_rows.append([e(name), f3(v["iou"]), f3(v["precision"]), f3(v.get("road_share")),
                                f3(v["recall"]), f3(v["relaxed_recall"]), f3(v["relaxed_f1"])])
@@ -531,7 +772,7 @@ def build(standalone: bool = False) -> Path:
                                   tip=f'{pretty(r["city"])} {yr(r["year"])}: relaxed F1 {r["relaxed_f1"]:.3f}, '
                                       f'recall {r["recall"]:.3f}, IoU {r["iou"]:.3f}'))
     city_bars.sort(key=lambda r: -r["value"])
-    pooled_tb = (s.get("test_block") or {}).get("relaxed_f1")
+    pooled_tb = (S.get("test_block") or {}).get("relaxed_f1")
     city_chart = bar_chart(city_bars, fmt="{:.2f}", ref=pooled_tb, ref_label="all held-out blocks", hi=1.0)
     weak = [b for b in city_bars if b["cls"] == "s0"]
     weak_txt = ""
@@ -543,7 +784,7 @@ def build(standalone: bool = False) -> Path:
         ys = [int(r["year"]) for r in D["metrics"] if r["city"] == c and r["role"] == "reference"]
         if ys:
             ref_years[c] = max(ys)
-    space_figs = "".join(IMG.figure(C.QC_DIR / f"05_{c}_{y}_zoom.png",
+    space_figs = "".join(IMG.figure(imgs, f"05_{c}_{y}_zoom.png",
                                     f"{pretty(c)} {y}: image, OSM label, predicted heatmap, and green found / red false alarm / blue missed",
                                     wide=True) for c, y in ref_years.items())
 
@@ -585,28 +826,45 @@ def build(standalone: bool = False) -> Path:
             km_html += (f'<h3 class="sub">Today\'s roads by the first year they were detected</h3>'
                         + bar_chart(bars, fmt="{:,.0f}") +
                         '<p class="note">Grey "flicker" is road seen in the first year, missed in a later one, and seen again: noise. While it is as large as the new-road bars, the age of individual roads is not reliable.</p>')
-    timeline_figs = "".join(IMG.figure(p, f"{pretty(p.stem.split('_')[1])}: images and heatmaps per year, first year detected, and new/lost roads", wide=True)
-                            for p in sorted(C.QC_DIR.glob("06_*_timeline.png")))
+    timeline_figs = "".join(IMG.figure(imgs, n, f"{pretty(n.split('_')[1])}: images and heatmaps per year, first year detected, and new/lost roads", wide=True)
+                            for n in sorted(imgs) if n.startswith("06_") and n.endswith("_timeline.png"))
 
-    # ---------- experiments ----------
-    def run_row(name, train, summ, note, current=False):
+    # ---------- all runs ----------
+    def run_cells(train, summ):
         summ = summ or {}
         tc, tb = summ.get("test_city") or {}, summ.get("test_block") or {}
         ratio = (tc["precision"] / tc["road_share"]) if tc.get("road_share") else None
         tcn = ", ".join(pretty(c) for c in summ.get("test_cities", [])) or "–"
-        nm = f"<strong>{e(name)}</strong>" + (' <span class="tag">current</span>' if current else "")
-        if note:
-            nm += f'<br><span class="muted">{e(note)}</span>'
-        return [nm, str(len(train.get("train_cities", []))) if train else "–",
+        return [str(len(train.get("train_cities", []))) if train else "–",
                 e(train.get("target_level", "tertiary")) if train else "–", e(tcn),
                 f3(tc.get("recall")), f3(tc.get("relaxed_f1")), f"{ratio:.1f}×" if ratio else "–",
                 f3(tb.get("relaxed_f1"))]
-    run_rows = [run_row(r["name"], r["train"], r["summary"], r["note"]) for r in D["runs"]]
-    if D["summary"]:
-        run_rows.append(run_row("Latest run", T, D["summary"], "", current=True))
+    run_rows = []
+    for h in ctx["history"]:
+        r = h["run"]
+        here = run and r["number"] == run["number"]
+        link = (f'<strong>{e(r["label"])}</strong>' if standalone or here else
+                f'<a href="{h["page"]}"><strong>{e(r["label"])}</strong></a>')
+        nm = link + (' <span class="tag">this page</span>' if here else "")
+        nm += f'<br><span class="muted">{e(when(r["created"]))}</span>'
+        if r.get("note"):
+            nm += f'<br><span class="muted">{e(r["note"])}</span>'
+        run_rows.append([nm] + run_cells(h["train"], h["summary"]))
+    for r in ctx["legacy"]:
+        nm = f'<strong>{e(r["name"])}</strong> <span class="muted">(runs/ folder)</span>'
+        if r["note"]:
+            nm += f'<br><span class="muted">{e(r["note"])}</span>'
+        run_rows.append([nm] + run_cells(r["train"], r["summary"]))
     runs_html = table(["Run", "Cities trained", "Roads up to", "Unseen city", "Recall",
                        "Relaxed F1", "Precision ÷ chance", "Held-out blocks F1"],
                       run_rows, num_cols=(1, 4, 5, 6, 7))
+    prog = [h for h in ctx["history"] if (h["summary"] or {}).get("test_city")]
+    if len(prog) >= 2:
+        runs_html = ('<h3 class="sub">Relaxed F1 run by run</h3><div class="panel">' + line_chart(
+            [h["run"]["label"] if len(h["run"]["label"]) <= 12 else f'Run {h["run"]["number"]}' for h in prog],
+            [dict(name="Unseen city", values=[h["summary"]["test_city"]["relaxed_f1"] for h in prog], cls="s1"),
+             dict(name="Held-out blocks", values=[(h["summary"].get("test_block") or {}).get("relaxed_f1") for h in prog], cls="s2")],
+            y_lo=0, y_hi=1, fmt="{:.2f}") + "</div>" + runs_html)
 
     # ---------- limits ----------
     lim = []
@@ -629,10 +887,10 @@ def build(standalone: bool = False) -> Path:
     gal = []
     if not standalone:
         for pre, name in groups:
-            files = sorted(C.QC_DIR.glob(f"{pre}_*.png")) if C.QC_DIR.exists() else []
-            if files:
-                figs = "".join(IMG.figure(p, p.stem, lazy=True) for p in files)
-                gal.append(f'<details><summary>{e(name)} <span class="muted">({len(files)})</span></summary><div class="grid">{figs}</div></details>')
+            names = [n for n in sorted(imgs) if n.startswith(pre + "_")]
+            if names:
+                figs = "".join(IMG.figure(imgs, n, n[:-4], lazy=True) for n in names)
+                gal.append(f'<details><summary>{e(name)} <span class="muted">({len(names)})</span></summary><div class="grid">{figs}</div></details>')
     gallery = "".join(gal) or '<p class="empty">Figures appear here as the scripts create them.</p>'
 
     # ---------- method ----------
@@ -655,21 +913,83 @@ def build(standalone: bool = False) -> Path:
         ("IoU", "Overlap ÷ union of predicted and OSM road pixels. Strict: a road drawn one pixel aside scores zero."),
         ("Unseen city", "A city whose images were never used in training. The closest proxy for a different-year image."),
         ("Churn", "Share of centre-line km that appears or disappears between two consecutive images. Real cities change slowly, so high churn means noise."),
+        ("Run", "One trained model and its evaluation. Each run is saved with its own page; the switcher at the top moves between them."),
     ]
     gloss_html = "<dl class='gloss'>" + "".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in glossary) + "</dl>"
 
-    nav = [("top", "The question"), ("method", "How we test it"), ("data", "Data"), ("training", "Training"),
-           ("space", "Unseen city"), ("time", "Back in time"), ("runs", "Experiments"), ("limits", "Limits and next steps"),
-           ("glossary", "Reading the numbers"), ("figures", "All figures")]
+    # ---------- data preparation (the dataset tool) ----------
+    manual = [
+        ("Download", "the country-wide OSM extract from Geofabrik for the year needed."),
+        ("Boundary", "find and export the city boundary in QGIS."),
+        ("Clip", "cut the extract to the city with osmium."),
+        ("Extract", "pull out the road lines and reproject them to the city's UTM zone."),
+        ("Filter", "keep the major road classes in QGIS."),
+        ("Image", "download the Landsat scene for the city and year from Google Earth Engine."),
+        ("Rasterise", "burn the roads onto a 30 m grid that matches the image."),
+    ]
+    manual_html = "<ol class='steps compact'>" + "".join(f"<li><strong>{e(a)}</strong><span>{e(b)}</span></li>" for a, b in manual) + "</ol>"
+    auto_flow = flow([
+        ("Place + year", "typed into a small local web page"),
+        ("Boundary", "Nominatim and Overpass return the city outline"),
+        ("Roads", "osmium and ogr2ogr cut that year's OSM to the outline and keep the chosen road classes"),
+        ("Image", "Earth Engine exports the Landsat image for the same area"),
+        ("Mask", "gdal_rasterize burns the roads onto the image's grid"),
+    ])
+    stack = table(["Stage", "Tools"], [
+        ["Boundary fetching", "Nominatim API, Overpass API, Python (requests, shapely, geopandas)"],
+        ["OSM road extraction and filtering", "osmium, ogr2ogr (GDAL), Python (geopandas, pyogrio)"],
+        ["Satellite imagery", "Google Earth Engine (earthengine-api), geemap (geedim), geopandas"],
+        ["Road mask rasterisation", "gdal_rasterize (GDAL), Python (rasterio, pyogrio)"],
+        ["Orchestration and web interface", "Python standard library (argparse, http.server, threading, subprocess)"],
+    ])
+
+    # ---------- OSM ----------
+    to_label = flow([
+        ("OSM of that year", "every way tagged highway=*"),
+        ("Sort", f"motorway to {target_level} = target; minor streets = ignored"),
+        ("Widen", f"target lines buffered {buffer_m:g} m each side ({2 * buffer_m:g} m band)"),
+        ("Burn", "onto the image's 30 m grid: 1 road, 2 ignored, 0 background, 255 outside the boundary"),
+    ])
+    thr_txt = f"{T['best_threshold']}" if T.get("best_threshold") is not None else "chosen on validation"
+    to_lines = flow([
+        ("Heatmap", "model output, 0 to 1 per pixel"),
+        ("Threshold", f"road where the value is at least {thr_txt}"),
+        ("Clean", "close one-pixel gaps, drop specks of a few pixels"),
+        ("Thin", "reduce each road to a one-pixel centre-line"),
+        ("Trace", "turn centre-lines into lines (GeoJSON) and add up km"),
+    ])
+
+    nav = [("background", "Why this project"), ("top", "The question"), ("method", "How we test it"),
+           ("prep", "Data preparation"), ("data", "Data"), ("training", "Training"), ("space", "Unseen city"),
+           ("time", "Back in time"), ("runs", "All runs"), ("limits", "Limits and next steps"),
+           ("osm", "How OSM works"), ("glossary", "Reading the numbers"), ("figures", "All figures")]
     nav_html = "".join(f'<li><a href="#{i}"><span class="stop" aria-hidden="true"></span>{e(t)}</a></li>' for i, t in nav)
 
-    version = str(int(dt.datetime.now().timestamp() * 1000))
-    page = PAGE.format(
+    # ---------- run switcher ----------
+    tabs = []
+    for t in ctx["tabs"]:
+        on = t["page"] == ctx["this"]
+        cls = ' class="on" aria-current="page"' if on else ""
+        sub = f'<small>{e(t["sub"])}</small>' if t.get("sub") else ""
+        if standalone:
+            if on:
+                tabs.append(f'<span class="on">{e(t["label"])}{sub}</span>')
+        else:
+            tabs.append(f'<a href="{t["page"]}"{cls}{" data-live" if t.get("live") else ""}>{e(t["label"])}{sub}</a>')
+    runbar = f'<nav class="runbar" aria-label="Saved runs"><span class="rb-label">Results of</span><div class="rb-tabs">{"".join(tabs)}</div></nav>'
+    page_title = f'{run["label"]}: road network results' if run else "In progress: road network results"
+
+    return PAGE.format(
+        page_title=e(page_title), runbar=runbar, banner=banner,
         title=e(PROJECT["title"]), pid=e(PROJECT["id"]), team=e(PROJECT["team"]), mentor=e(PROJECT["mentor"]),
+        records=diagram_records(),
         n_cities=n_cities or "–", tcs=e(", ".join(pretty(c) for c in tcs)), now=now, stamps=stamps,
-        questions=q_html, steps=steps_html, data_table=table(
-            ["City", "Year", "Pixel (m)", "Inside boundary", "Road", "Ignored", "Label source", "Used as"],
-            data_rows, num_cols=(1, 2, 3, 4, 5)),
+        questions=q_html, steps=steps_html,
+        manual=manual_html, auto_flow=auto_flow, stack=stack,
+        data_table=table(["City", "Year", "Pixel (m)", "Inside boundary", "Road", "Ignored", "Label source", "Used as"],
+                         data_rows, num_cols=(1, 2, 3, 4, 5)),
+        band=f"{2 * buffer_m:g}",
+        target=e(target_level),
         train_facts=train_facts, loss_chart=loss_chart, iou_chart=iou_chart,
         space_answer=e(space["answer"]), space_chip=chip(space["status"]),
         split_table=table(["Where", "IoU", "Precision", "Chance", "Recall", "Recall within 30 m", "Relaxed F1"],
@@ -678,14 +998,77 @@ def build(standalone: bool = False) -> Path:
         time_chip=chip(time_["status"]), time_answer=e(time_["answer"]), time_charts=time_html,
         growth_chip=chip(growth["status"]), growth_answer=e(growth["answer"]), km=km_html,
         timeline=timeline_figs, runs=runs_html, limits=lim_html, next=next_html, glossary=gloss_html,
-        gallery=gallery, nav=nav_html, version=version,
+        osm_model=diagram_osm_model(), osm_history=diagram_history(), hierarchy=hierarchy(target_level),
+        network=diagram_network(), pixels=diagram_pixels(buffer_m), to_label=to_label, to_lines=to_lines,
+        gallery=gallery, nav=nav_html, version=ctx["version"],
         live="false" if standalone else "true",
     )
-    out = SITE_DIR / ("report_standalone.html" if standalone else "index.html")
-    out.write_text(page, encoding="utf-8")
-    if not standalone:
-        (SITE_DIR / "version.json").write_text(json.dumps({"version": version}), encoding="utf-8")
-    return out
+
+
+def _ts(iso: str) -> float:
+    try:
+        return dt.datetime.fromisoformat(iso).timestamp()
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def build(standalone: bool = False, pick: str | None = None) -> Path:
+    """Save finished results as a run (run_history.sync), then write one page per run.
+    standalone: write only report_standalone.html for `pick` (a run number, 'now', or None = newest)."""
+    H.sync()
+    runs = H.list_runs()
+    st = H.current_state()
+    keys = {r["key"] for r in runs}
+    live_key = H.keys_for(st["files"])[0] if st["complete"] else None
+    newest_live = max([p.stat().st_mtime for p in list(st["files"].values()) + list(st["images"].values())], default=0)
+    last_saved = max((_ts(r["updated"]) for r in runs), default=0)
+    show_live = (not runs) or (st["complete"] and live_key not in keys) or \
+                (not st["complete"] and newest_live > last_saved + H.SLACK)
+
+    views = []
+    history = []
+    for r in runs:
+        v = H.run_files(r)
+        v.update(run=r, page=f"run-{r['number']}.html")
+        views.append(v)
+        history.append(dict(run=r, page=v["page"], train=read_json(v["files"].get(H.F_TRAIN)),
+                            summary=read_json(v["files"].get(H.F_SUMMARY))))
+    if show_live:
+        views.append(dict(files=st["files"], images=st["images"], meta=H.derived_meta(), counts=H.split_counts(),
+                          run=None, page="now.html", training=st["training"], complete=st["complete"]))
+    tabs = [dict(page=v["page"], label=v["run"]["label"] if v["run"] else "In progress",
+                 sub=when(v["run"]["created"]).split(",")[0] if v["run"] else "not saved", live=not v["run"]) for v in views]
+    ctx = dict(history=history, legacy=load_legacy(), tabs=tabs, standalone=standalone,
+               version=str(int(dt.datetime.now().timestamp() * 1000)))
+    SITE_DIR.mkdir(parents=True, exist_ok=True)
+    IMG = Images(standalone)
+
+    if standalone:
+        if pick in (None, ""):
+            v = views[-1]
+        elif pick == "now":
+            v = next((x for x in views if x["run"] is None), None) or sys.exit("there is no unsaved work to export")
+        else:
+            v = next((x for x in views if x["run"] and str(x["run"]["number"]) == str(pick)), None) \
+                or sys.exit(f"no saved run {pick}; saved runs: {[r['number'] for r in runs]}")
+        ctx["this"] = v["page"]
+        out = SITE_DIR / "report_standalone.html"
+        out.write_text(build_page(v, ctx, IMG), encoding="utf-8")
+        return out
+
+    written = set()
+    for v in views:
+        ctx["this"] = v["page"]
+        (SITE_DIR / v["page"]).write_text(build_page(v, ctx, IMG), encoding="utf-8")
+        written.add(v["page"])
+    newest = views[-1]                       # work in progress if there is any, else the newest run
+    ctx["this"] = newest["page"]
+    (SITE_DIR / "index.html").write_text(build_page(newest, ctx, IMG), encoding="utf-8")
+    for old in list(SITE_DIR.glob("run-*.html")) + [SITE_DIR / "now.html"]:
+        if old.exists() and old.name not in written:
+            old.unlink()                     # page of a deleted run, or no unsaved work any more
+    (SITE_DIR / "version.json").write_text(json.dumps({"version": ctx["version"]}), encoding="utf-8")
+    return SITE_DIR / "index.html"
 
 
 PAGE = r"""<!doctype html>
@@ -693,7 +1076,7 @@ PAGE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Road network results</title>
+<title>{page_title}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -719,13 +1102,14 @@ PAGE = r"""<!doctype html>
 * {{ box-sizing:border-box; }}
 html {{ scroll-behavior:smooth; }}
 @media (prefers-reduced-motion: reduce) {{ html {{ scroll-behavior:auto; }} }}
+code {{ font:.88em ui-monospace, Consolas, monospace; }}
 body {{ margin:0; background:var(--page); color:var(--ink); font:16px/1.6 var(--body); }}
 a {{ color:inherit; }}
 :focus-visible {{ outline:3px solid var(--s1); outline-offset:2px; }}
 .shell {{ display:grid; grid-template-columns:220px minmax(0,1fr); max-width:1240px; margin:0 auto; }}
 
 /* the road: section navigation drawn as a road with a dashed centre line */
-.rail {{ position:sticky; top:0; height:100vh; padding:40px 0 40px 28px; }}
+.rail {{ position:sticky; top:60px; height:calc(100vh - 60px); padding:40px 0 40px 28px; }}
 .rail ul {{ list-style:none; margin:0; padding:0 0 0 34px; position:relative; height:100%; display:flex; flex-direction:column; justify-content:space-between; }}
 .rail ul::before {{ content:""; position:absolute; left:0; top:6px; bottom:6px; width:14px; border-radius:7px; background:var(--asphalt); }}
 .rail ul::after {{ content:""; position:absolute; left:6px; top:14px; bottom:14px; width:2px;
@@ -738,7 +1122,7 @@ a {{ color:inherit; }}
 .topnav .stop {{ display:none; }}
 
 main {{ padding:40px 40px 96px; min-width:0; }}
-section {{ padding:56px 0 8px; border-top:1px solid var(--rule); }}
+section {{ padding:56px 0 8px; border-top:1px solid var(--rule); scroll-margin-top:64px; }}
 section:first-of-type {{ border-top:0; padding-top:8px; }}
 h1, h2, h3 {{ font-family:var(--head); font-weight:600; line-height:1.05; letter-spacing:.005em; margin:0; }}
 h1 {{ font-size:clamp(40px, 6vw, 68px); max-width:16ch; font-weight:700; }}
@@ -838,13 +1222,74 @@ ul, ol {{ max-width:72ch; padding-left:22px; }} li {{ margin:6px 0; }}
 .live i {{ width:8px; height:8px; border-radius:50%; background:var(--good); display:inline-block; }}
 .stamps li.live.on {{ display:inline-flex; }}
 
+/* run switcher: a dark band like a road, one tab per saved run */
+.runbar {{ position:sticky; top:0; z-index:10; height:60px; display:flex; align-items:center; gap:14px; padding:0 28px; background:var(--asphalt); color:var(--lane); }}
+.rb-label {{ font:600 16px var(--head); white-space:nowrap; opacity:.85; }}
+.rb-tabs {{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:thin; min-width:0; }}
+.rb-tabs a, .rb-tabs span {{ display:flex; flex-direction:column; justify-content:center; text-decoration:none; color:var(--lane); padding:3px 12px; border-radius:6px; font:600 18px/1.05 var(--head); white-space:nowrap; border:1px solid transparent; }}
+.rb-tabs small {{ font:400 11px/1.3 var(--body); opacity:.8; }}
+.rb-tabs a:hover {{ border-color:var(--lane); }}
+.rb-tabs a[data-live] {{ border:1px dashed var(--lane); }}
+.rb-tabs .on {{ background:var(--lane); color:var(--asphalt); }}
+.rb-tabs .on small {{ opacity:1; }}
+.banner {{ background:var(--surface); border-left:4px solid var(--s1); padding:12px 16px; border-radius:6px; margin:18px 0 4px; font-size:15px; max-width:84ch; }}
+.banner.live-b {{ border-left-color:var(--warn); }}
+h2.big {{ font-size:clamp(30px, 4.4vw, 46px); max-width:22ch; font-weight:700; }}
+h4 {{ font:600 19px/1.1 var(--head); margin:0 0 8px; }}
+
+.bgrid {{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 32px; margin:26px 0 6px; }}
+.apps {{ margin-top:8px; }}
+
+/* diagrams */
+.dg .road {{ fill:none; stroke:var(--asphalt); stroke-width:9; stroke-linecap:round; stroke-linejoin:round; }}
+.dg .road.bridge-casing {{ stroke:var(--surface); stroke-width:19; stroke-linecap:butt; }}
+.dg .node {{ fill:var(--surface); stroke:var(--ink); stroke-width:2; }}
+.dg .vertex {{ fill:var(--ink); stroke:var(--surface); stroke-width:2; }}
+.dg .node.junction, .dg .vertex.junction {{ fill:var(--s2); stroke:var(--surface); stroke-width:2.5; }}
+.dg .edge {{ stroke:var(--s1); stroke-width:3; stroke-linecap:round; }}
+.dg .edge.bridge-casing {{ stroke:var(--surface); stroke-width:11; stroke-linecap:butt; }}
+.dg .callout {{ fill:none; stroke:var(--muted); stroke-width:1.2; stroke-dasharray:2 3; }}
+.dg .tagbox {{ fill:var(--page); stroke:var(--rule); }}
+.dg .mono {{ fill:var(--ink); font:13px ui-monospace, Consolas, monospace; }}
+.dg .area {{ fill:var(--open-bg); stroke:var(--ink); stroke-width:2; }}
+.dg .arrow {{ stroke:var(--muted); stroke-width:2; }}
+.dg .arrowhead {{ fill:var(--muted); }}
+.dg .fill-s1 {{ fill:var(--s1); }} .dg .fill-s0 {{ fill:var(--s0); }}
+.dg .px-bg {{ fill:var(--page); stroke:var(--rule); }}
+.dg .px-road {{ fill:var(--s1); fill-opacity:.5; stroke:var(--rule); }}
+.dg .px-ign {{ fill:var(--s0); fill-opacity:.45; stroke:var(--rule); }}
+.dg .cl {{ stroke:var(--ink); stroke-width:2; }}
+.dg .cl.thin {{ stroke-width:1.5; stroke-dasharray:4 3; }}
+.panel.narrow {{ max-width:760px; }}
+
+.flow {{ list-style:none; padding:0; margin:14px 0 18px; display:flex; gap:28px; max-width:none; }}
+.flow li {{ position:relative; flex:1 1 0; min-width:0; background:var(--surface); border-top:4px solid var(--s1); border-radius:4px 4px 8px 8px; padding:10px 12px; margin:0; }}
+.flow li + li::before {{ content:"→"; position:absolute; left:-22px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:18px; line-height:1; }}
+.flow strong {{ display:block; font:600 19px/1.1 var(--head); margin-bottom:4px; }}
+.flow span {{ display:block; font-size:14px; line-height:1.45; color:var(--muted); }}
+.steps.compact li {{ grid-template-columns:30px 92px minmax(0,1fr); padding-bottom:10px; }}
+.steps.compact strong {{ font-size:20px; }}
+.ladder {{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:18px; margin:12px 0; }}
+.ladder > div {{ background:var(--surface); border-radius:10px; padding:16px 18px 6px; }}
+.hw {{ list-style:none; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:8px; max-width:none; }}
+.hw li {{ margin:0; padding:4px 10px; border-radius:4px; background:var(--page); border-left:4px solid var(--s0); }}
+.hw li.t {{ border-left-color:var(--s1); }}
+.gloss.one {{ grid-template-columns:minmax(0,1fr); align-content:start; }}
+
 @media (max-width: 980px) {{
   .shell {{ grid-template-columns:minmax(0,1fr); }}
   .rail {{ display:none; }}
-  .topnav {{ display:block; position:sticky; top:0; z-index:5; background:var(--page); border-bottom:1px solid var(--rule); overflow-x:auto; }}
+  .topnav {{ display:block; position:sticky; top:60px; z-index:5; background:var(--page); border-bottom:1px solid var(--rule); overflow-x:auto; }}
   .topnav ul {{ list-style:none; display:flex; gap:18px; margin:0; padding:10px 16px; white-space:nowrap; }}
   .topnav a {{ text-decoration:none; font:600 16px var(--head); color:var(--muted); }}
   main {{ padding:24px 16px 80px; }}
+  section {{ scroll-margin-top:110px; }}
+  .runbar {{ padding:0 16px; gap:10px; }}
+  .rb-label {{ display:none; }}
+  .bgrid, .ladder {{ grid-template-columns:minmax(0,1fr); }}
+  .flow {{ flex-direction:column; gap:24px; }}
+  .flow li + li::before {{ content:"↓"; left:18px; top:-21px; transform:none; }}
+  .steps.compact li {{ grid-template-columns:30px minmax(0,1fr); }}
   .questions, .two, .gloss {{ grid-template-columns:minmax(0,1fr); }}
   .facts {{ grid-template-columns:repeat(2, minmax(0,1fr)); }}
   .steps li {{ grid-template-columns:30px minmax(0,1fr); }}
@@ -853,15 +1298,37 @@ ul, ol {{ max-width:72ch; padding-left:22px; }} li {{ margin:6px 0; }}
 </style>
 </head>
 <body>
+{runbar}
 <nav class="topnav" aria-label="Sections"><ul>{nav}</ul></nav>
 <div class="shell">
 <nav class="rail" aria-label="Sections"><ul>{nav}</ul></nav>
 <main>
 
-<section id="top">
-  <h1>Can a model trained on today's satellite images find the roads of ten years ago?</h1>
-  <p class="lead">We train a U-Net on 2025 Landsat images (30 m pixels) of Indian cities, using today's OpenStreetMap as the answer key. Then we test it on a city it never saw, and on images of that city from 2014, 2018 and 2022, to reconstruct how its major roads grew where old maps are incomplete.</p>
+<section id="background">
+  <h1>Rebuilding how a city's road network grew, from satellite images</h1>
+  <p class="lead">Most Indian cities have no dated record of how their road network grew. Satellite images of the past exist; maps of the past mostly do not. We train a model to read major roads off 30 m Landsat images, so the network of an earlier year can be traced from that year's image.</p>
   <p class="meta"><strong>{title}</strong>, project {pid}<br>{team}. Mentor: {mentor}.</p>
+  <div class="bgrid">
+    <div><h3 class="sub">The problem</h3><p>Planners and researchers often need the road network of a past year: to see where a city grew and when, to study what a new highway or ring road changed, or to run a transport model for an earlier year. For most Indian cities there is no such record in a usable, dated form. Old maps are paper sheets or scans, official GIS layers are rarely public, and OpenStreetMap only shows what volunteers had mapped by a given date, not what had been built by then.</p></div>
+    <div><h3 class="sub">What does exist</h3><p>The Landsat satellites have photographed the whole Earth at 30 m since 1984, each satellite passing over the same place every 16 days, and the archive has been free since 2008. So the past is recorded in images. What is missing is a map drawn from them, and tracing roads by hand is slow and has to be repeated for every city and every year.</p></div>
+  </div>
+  <div class="panel">{records}</div>
+  <h3 class="sub">Why this project is needed</h3>
+  <p>A model that has learned what a major road looks like at 30 m can be trained once, on recent images where today's OpenStreetMap is fairly complete, and then applied to any older image. All years of a city are put on one pixel grid, so the road maps of different years can be compared directly: which roads were there by 2014, which appeared by 2018, and so on. That turns a free image archive into a dated record of road growth that does not depend on when someone got around to mapping a road.</p>
+  <h3 class="sub">Where it can be used</h3>
+  <dl class="gloss apps">
+    <div><dt>Urban growth</dt><dd>When and in which direction a city expanded, read from when its roads appear.</dd></div>
+    <div><dt>Transport planning</dt><dd>A past network for before-and-after studies of a new highway, ring road or metro line, and for running travel-demand models on earlier years.</dd></div>
+    <div><dt>Accessibility</dt><dd>How access to jobs, schools and hospitals changed as the network grew.</dd></div>
+    <div><dt>Land use and sprawl</dt><dd>New roads often come before new buildings, so road growth shows where a city is starting to spread.</dd></div>
+    <div><dt>Infrastructure checks</dt><dd>Seeing from images in which period a planned road was actually built.</dd></div>
+    <div><dt>Filling map gaps</dt><dd>Major roads visible in an image but missing in OpenStreetMap show mappers where to look.</dd></div>
+  </dl>
+</section>
+
+<section id="top">
+  <h2 class="big">Can a model trained on today's satellite images find the roads of ten years ago?</h2>
+  {banner}
   <div class="questions">{questions}</div>
   <ul class="stamps"><li><span>Page built</span><span>{now}</span></li>{stamps}<li class="live" id="live"><i></i>Updates automatically while 09_serve_site.py runs</li></ul>
 </section>
@@ -872,9 +1339,30 @@ ul, ol {{ max-width:72ch; padding-left:22px; }} li {{ margin:6px 0; }}
   {steps}
 </section>
 
+<section id="prep">
+  <h2>Data preparation</h2>
+  <p>Every city needs three things for the same area and year: a Landsat image, the OSM roads of that year, and a road mask that lines up with the image pixel for pixel. Preparing these by hand was slow and did not scale to many cities and years, so we automated it.</p>
+  <div class="two">
+    <div><h3 class="sub">Before: by hand, for every city and year</h3>{manual}
+      <p class="note">Slow, hard to repeat for many cities and years, and the country-wide extracts cost storage and processing time for what is a small study area.</p></div>
+    <div><h3 class="sub">Now: a place name and a year</h3>
+      <p>The place name and year are typed into a small local web page. The tool finds the city boundary, extracts that year's roads, downloads the matching Landsat image and writes the road mask on the image's grid. There is no QGIS step.</p>
+      <h3 class="sub">What it solves</h3>
+      <ul>
+        <li>A new city or a new year no longer needs a GIS session.</li>
+        <li>Every dataset is made by the same steps, so cities and years are prepared the same way.</li>
+        <li>It works for any feature tagged in OSM, such as buildings, railways or waterways, not only roads.</li>
+        <li>Its limit is the OSM archive itself: how complete it is for a place, and how far back it goes.</li>
+      </ul></div>
+  </div>
+  {auto_flow}
+  {stack}
+  <p class="note">The tool runs as its own local application. It is demonstrated live on a separate laptop during the review.</p>
+</section>
+
 <section id="data">
   <h2>Data</h2>
-  <p>{n_cities} cities. Unseen test city: {tcs}. "Road" is motorway to tertiary roads drawn 40 m wide; "ignored" is minor streets, which are too narrow to see at 30 m and are left out of training and scoring.</p>
+  <p>{n_cities} cities. Unseen test city: {tcs}. "Road" is motorway to {target} roads drawn {band} m wide; "ignored" is minor streets, which are too narrow to see at 30 m and are left out of training and scoring.</p>
   {data_table}
 </section>
 
@@ -905,14 +1393,42 @@ ul, ol {{ max-width:72ch; padding-left:22px; }} li {{ margin:6px 0; }}
 </section>
 
 <section id="runs">
-  <h2>Experiments</h2>
-  <p>Every folder in <code>Dataset/runs/</code> is listed here. Add a <code>note.txt</code> inside a run folder to describe it. Absolute scores are only comparable between runs with the same road classes and the same unseen city.</p>
+  <h2>All runs</h2>
+  <p>Every finished run is saved with its own page; the switcher at the top opens it. A new run is added whenever a model is trained and evaluated again, and older runs are never overwritten. Scores are only directly comparable between runs with the same road classes and the same unseen city.</p>
   {runs}
 </section>
 
 <section id="limits">
   <h2>Limits and next steps</h2>
   <div class="two"><div><h3 class="sub">What limits the result now</h3>{limits}</div><div><h3 class="sub">Next steps</h3>{next}</div></div>
+</section>
+
+<section id="osm">
+  <h2>How OpenStreetMap works</h2>
+  <p>OpenStreetMap (OSM) is a free map of the world drawn by volunteers. In this project it is both the answer key for training and the yardstick for past years, so the way it stores roads matters for every number above.</p>
+  <h3 class="sub">Three building blocks</h3>
+  <div class="panel narrow">{osm_model}</div>
+    <dl class="gloss">
+      <div><dt>Node</dt><dd>A point with an id, a latitude and a longitude.</dd></div>
+      <div><dt>Way</dt><dd>An ordered list of nodes. A road is an open way; a building outline is a closed way, which makes it an area.</dd></div>
+      <div><dt>Tag</dt><dd>A <code>key = value</code> pair that says what the object is, such as <code>highway=primary</code>, <code>lanes=4</code> or <code>oneway=yes</code>.</dd></div>
+      <div><dt>Relation</dt><dd>A group of nodes and ways, each with a role, such as a bus route or a city boundary.</dd></div>
+    </dl>
+  <h3 class="sub">Every edit is kept</h3>
+  <div class="panel">{osm_history}</div>
+  <p>Edits are uploaded in changesets and every object keeps a version number, so OSM holds its full history. Cutting that history at a date gives the map as it stood on that day. Dated extracts, such as the archived files on Geofabrik, are snapshots of this kind, and they are the source of the past-year labels here. A snapshot shows what had been mapped by its date: a road built in 2012 but mapped in 2019 is missing from the 2014 snapshot, and a road re-tagged from track to secondary moves from our ignored class to our target class. That is why past-year precision is pessimistic and why OSM road length can fall between snapshots.</p>
+  <h3 class="sub">Road classes</h3>
+  <p>The <code>highway</code> tag ranks roads from motorways down to service lanes and tracks. At 30 m only the upper part of that ladder is reliably visible, so this run splits the classes like this:</p>
+  {hierarchy}
+  <h3 class="sub">From lines to a network</h3>
+  <div class="panel">{network}</div>
+  <p>Ways do not form a network by themselves. A routable network is built by splitting ways at the nodes they share: shared nodes become junctions (the vertices of a graph), and the pieces between them become links (the edges), each with a length and, if the way is tagged <code>oneway=yes</code>, a direction. Two roads that cross without a shared node, like a flyover over a street, are not connected. Routing engines and tools such as OSMnx build their graphs this way.</p>
+  <h3 class="sub">From OSM to training labels</h3>
+  {to_label}
+  <div class="panel narrow">{pixels}</div>
+  <h3 class="sub">From the model's output back to road lines</h3>
+  {to_lines}
+  <p class="note">The road lengths, new and lost km and first-detected years in "Back in time" are measured on these centre-lines.</p>
 </section>
 
 <section id="glossary">
@@ -956,6 +1472,13 @@ ul, ol {{ max-width:72ch; padding-left:22px; }} li {{ margin:6px 0; }}
   }}), {{ rootMargin: '-40% 0px -55% 0px' }});
   document.querySelectorAll('main section').forEach(s => io.observe(s));
 
+  document.querySelectorAll('.rb-tabs a').forEach(a => a.addEventListener('click', ev => {{
+    const on = document.querySelector('.rail a.on');            // keep the section you are reading
+    if (on) {{ ev.preventDefault(); location.href = a.getAttribute('href') + on.getAttribute('href'); }}
+  }}));
+  const cur = document.querySelector('.rb-tabs .on');
+  if (cur) cur.parentElement.scrollLeft = cur.offsetLeft - 40;
+
   const LIVE = {live}, VERSION = '{version}';
   const y = sessionStorage.getItem('scrollY');
   if (y !== null) {{ scrollTo(0, +y); sessionStorage.removeItem('scrollY'); }}
@@ -979,8 +1502,9 @@ ul, ol {{ max-width:72ch; padding-left:22px; }} li {{ margin:6px 0; }}
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--standalone", action="store_true", help="one HTML file with the main images inside")
+    ap.add_argument("--run", default=None, help="with --standalone: run number to export, or 'now' (default: newest)")
     args = ap.parse_args()
-    out = build(standalone=args.standalone)
+    out = build(standalone=args.standalone, pick=args.run)
     print(f"wrote {out}")
     if not args.standalone:
         print("open it in a browser, or run  python scripts/09_serve_site.py  for auto-updates")

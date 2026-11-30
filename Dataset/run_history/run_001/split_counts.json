@@ -1,0 +1,111 @@
+{
+  "ahmedabad": {
+    "train": 1110,
+    "test_block": 163,
+    "val": 177
+  },
+  "bengaluru": {
+    "test_city": 193
+  },
+  "bhopal": {
+    "train": 412,
+    "val": 64,
+    "test_block": 81
+  },
+  "chandigarh": {
+    "test_block": 7,
+    "val": 5,
+    "train": 12
+  },
+  "chennai": {
+    "train": 71,
+    "test_block": 13,
+    "val": 6
+  },
+  "gurugram": {
+    "test_block": 11,
+    "train": 38,
+    "val": 14
+  },
+  "guwahati": {
+    "val": 2,
+    "test_block": 4,
+    "train": 11
+  },
+  "hyderabad": {
+    "val": 11,
+    "train": 104,
+    "test_block": 15
+  },
+  "indore": {
+    "train": 649,
+    "test_block": 92,
+    "val": 94
+  },
+  "jaipur": {
+    "train": 1611,
+    "val": 267,
+    "test_block": 211
+  },
+  "kamrupMetro": {
+    "train": 134,
+    "val": 29,
+    "test_block": 32
+  },
+  "kanpur": {
+    "val": 21,
+    "train": 166,
+    "test_block": 27
+  },
+  "kochi": {
+    "train": 490,
+    "test_block": 79,
+    "val": 60
+  },
+  "kolkata": {
+    "train": 32,
+    "test_block": 4,
+    "val": 3
+  },
+  "lucknow": {
+    "train": 46,
+    "val": 11,
+    "test_block": 18
+  },
+  "Nagpur": {
+    "train": 1632,
+    "val": 230,
+    "test_block": 235
+  },
+  "naviMumbai": {
+    "train": 26
+  },
+  "newDelhi": {
+    "val": 8,
+    "train": 3,
+    "test_block": 5
+  },
+  "pune": {
+    "val": 364,
+    "train": 2568,
+    "test_block": 348
+  },
+  "srinagar": {
+    "train": 13
+  },
+  "surat": {
+    "val": 71,
+    "train": 756,
+    "test_block": 98
+  },
+  "trivandrum": {
+    "train": 26,
+    "val": 11,
+    "test_block": 18
+  },
+  "vizag": {
+    "train": 137,
+    "val": 20,
+    "test_block": 26
+  }
+}
